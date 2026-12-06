@@ -14,6 +14,7 @@ export const fr: Dict = {
       { id: 'cabinet', label: 'Cabinet' },
       { id: 'metiers', label: 'Métiers' },
       { id: 'prestations', label: 'Prestations' },
+      { id: 'offres', label: 'Offres' },
       { id: 'methode', label: 'Méthode' },
       { id: 'fondateurs', label: 'Fondateurs' },
       { id: 'contact', label: 'Contact' },
@@ -31,15 +32,7 @@ export const fr: Dict = {
     lead:
       'Cabinet indépendant fondé à Dakar. Nous accompagnons les autorités, les services de sécurité, les organisations internationales, les entreprises et les collectivités qui conçoivent, évaluent ou réforment leurs dispositifs de sécurité.',
     ctaSecondary: 'Voir les trois métiers',
-    facts: [
-      { label: 'Siège', value: 'Dakar, Sénégal' },
-      { label: 'Langues de travail', value: 'Français, anglais, portugais' },
-      { label: 'Premier échange', value: 'Confidentiel, sans engagement' },
-      { label: 'Réponse', value: 'Sous 72 heures ouvrées' },
-    ],
     tagline: 'Sécuriser la performance',
-    replay: 'Rejouer l’animation du logo',
-    replayCursor: 'Rejouer',
   },
   cabinet: {
     statement:
@@ -67,7 +60,6 @@ export const fr: Dict = {
     title: 'Trois métiers',
     intro:
       'Du conseil stratégique à la formation de terrain, jusqu’à l’évaluation : chaque mission laisse au client des outils et des compétences durables.',
-    cursor: 'Déployer',
     servicesLabel: 'Prestations associées',
     toggleOpen: 'Afficher le détail',
     toggleClose: 'Masquer le détail',
@@ -123,13 +115,15 @@ export const fr: Dict = {
     title: 'Catalogue des prestations',
     intro:
       'Cinq pratiques et une ligne transversale de recherche. Chaque prestation est adaptée après une note de cadrage ; les durées dépendent de la taille de l’institution, de l’accès aux données et du nombre de sites.',
-    quote: 'Offres chiffrées sur devis, après un échange de cadrage.',
     labels: {
       audience: 'Public',
       duration: 'Durée',
       deliverables: 'Livrables types',
       practices: 'Pratiques',
-      open: 'Voir les livrables',
+      steps: ['Choisir une pratique', 'Choisir une prestation', 'Ce que vous recevez'],
+      count: '{n} prestations',
+      back: 'Toutes les pratiques',
+      modules: 'Voir les douze modules',
     },
     practices: [
       {
@@ -219,12 +213,25 @@ export const fr: Dict = {
       { title: 'Réintégration, prévention de la violence et transitions après conflit', duration: '3 jours', audience: 'Programmes, ministères, ONG' },
       { title: 'Leadership et commandement', duration: '3 jours', audience: 'Officiers supérieurs, cadres' },
     ],
-    packsTitle: 'Offres packagées',
+  },
+  offers: {
+    title: 'Offres et formules',
+    intro: 'Quatre offres packagées qui assemblent plusieurs prestations du catalogue, et quatre formules pour travailler ensemble.',
+    note: 'Offres chiffrées sur devis, après un échange de cadrage, valables 60 jours.',
+    kinds: { pack: 'Offre packagée', formule: 'Formule d’engagement' },
+    duration: 'Durée',
+    controls: { region: 'Offres et formules', prev: 'Offre précédente', next: 'Offre suivante', slide: '{i} sur {n}', goTo: 'Afficher' },
     packs: [
       { name: 'Diagnostic de gouvernance de la sûreté en entreprise', content: 'Cartographie des risques (AV2), revue des dispositifs et responsabilités (AV3), restitution à la direction, plan d’action sur 12 mois.', duration: '10 jours d’expert' },
       { name: 'Pack gestion de crise', content: 'Plan de crise (SR1), formation de la cellule (module 1), exercice de simulation, retour d’expérience.', duration: '8 à 10 semaines' },
       { name: 'Pack intégrité et prévention de la fraude', content: 'Diagnostic (AV4), module de formation (module 6), plan de prévention.', duration: '6 à 8 semaines' },
       { name: 'Pack académie', content: 'Ingénierie de formation (RC1), formation de formateurs, premières sessions pilotes, évaluation.', duration: '4 à 6 mois' },
+    ],
+    formules: [
+      { name: 'Mission au forfait', text: 'Pour les prestations bien délimitées : audit, étude, politique, formation.' },
+      { name: 'Régie', text: 'Au taux journalier, pour l’assistance technique et l’appui de longue durée.' },
+      { name: 'Accord-cadre', text: 'Pour disposer d’une expertise mobilisable à la demande.' },
+      { name: 'Appels d’offres', text: 'Réponse aux appels de bailleurs et d’organisations internationales, seul ou en consortium.' },
     ],
   },
   clients: {
@@ -259,7 +266,6 @@ export const fr: Dict = {
   founders: {
     title: 'Trois associés fondateurs',
     intro: 'SECURE PERF a été fondé à Dakar par trois associés à parts égales.',
-    cursor: 'Parcours',
     labels: {
       career: 'Parcours',
       expertise: 'Domaines d’expertise',
@@ -318,15 +324,6 @@ export const fr: Dict = {
       'Tests d’intrusion techniques',
     ],
     notNote: 'Ni mission contraire aux droits humains ou à la loi.',
-  },
-  engage: {
-    title: 'Modalités de collaboration',
-    items: [
-      { name: 'Mission au forfait', text: 'Pour les prestations bien délimitées : audit, étude, politique, formation.' },
-      { name: 'Régie', text: 'Au taux journalier, pour l’assistance technique et l’appui de longue durée.' },
-      { name: 'Accord-cadre', text: 'Pour disposer d’une expertise mobilisable à la demande.' },
-      { name: 'Appels d’offres', text: 'Réponse aux appels de bailleurs et d’organisations internationales, seul ou en consortium.' },
-    ],
   },
   contact: {
     title: 'Un premier échange confidentiel',

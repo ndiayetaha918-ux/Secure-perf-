@@ -5,13 +5,13 @@ import { en } from './content/en'
 import type { Lang } from './content/types'
 import { DictContext } from './lib/i18n'
 import { startSmoothScroll } from './lib/scroll'
-import { Cursor } from './components/ui/Cursor'
 import { Nav } from './components/Nav'
 import { MobileDock } from './components/MobileDock'
 import { Hero } from './components/sections/Hero'
 import { Cabinet } from './components/sections/Cabinet'
 import { Metiers } from './components/sections/Metiers'
 import { Catalogue } from './components/sections/Catalogue'
+import { Offers } from './components/sections/Offers'
 import { Clients } from './components/sections/Clients'
 import { Method } from './components/sections/Method'
 import { Founders } from './components/sections/Founders'
@@ -84,17 +84,17 @@ export function App({ initialLang }: { initialLang: Lang }) {
     <DictContext.Provider value={ctx}>
       <a
         href="#main"
-        className="fixed left-3 top-3 z-[60] -translate-y-24 rounded-full bg-bone px-4 py-2 text-sm font-medium text-ink transition-transform focus:translate-y-0"
+        className="fixed left-3 top-3 z-[60] -translate-y-24 rounded-full bg-bone px-4 py-2 text-sm font-semibold text-ink opacity-0 transition-[transform,opacity] focus:translate-y-0 focus:opacity-100"
       >
         {dict.meta.skip}
       </a>
-      <Cursor />
       <Nav onSwitchLang={switchLang} />
       <main id="main">
         <Hero />
         <Cabinet />
         <Metiers />
         <Catalogue />
+        <Offers />
         <Clients />
         <Method />
         <Founders />

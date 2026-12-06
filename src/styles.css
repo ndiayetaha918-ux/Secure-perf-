@@ -3,35 +3,38 @@
 @import '@fontsource-variable/source-serif-4/opsz-italic.css';
 @import '@fontsource-variable/libre-franklin/wght.css';
 
-/* ───────────────────────── Tokens ───────────────────────── */
+/* ───────────────────────── Tokens ─────────────────────────
+   A monochrome identity: ink, graphite, silver, bone and paper.
+   Colour only ever appears as light inside the metal objects. */
 @theme {
   --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
   --font-sans: 'Libre Franklin Variable', 'Libre Franklin', ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #0a0a0b;
-  --color-ink-2: #111113;
-  --color-ink-3: #19191c;
-  --color-graphite: #2b2b30;
+  --color-ink-2: #121214;
+  --color-ink-3: #1a1a1d;
+  --color-graphite: #2c2c31;
+  --color-steel: #6e6d73;
+  --color-silver: #c8c7c2;
   --color-bone: #ecebe6;
   --color-paper: #f2f1ec;
-  --color-paper-2: #e8e6e0;
-  /* The one accent: the red of an official seal. Large marks and light only;
-     text on paper uses the darker cachet-ink for contrast. */
-  --color-cachet: #e0452b;
-  --color-cachet-ink: #b5321c;
+  --color-paper-2: #e7e5df;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 
-  --text-display: clamp(2.3rem, 1.2rem + 3.1vw, 4.4rem);
-  --text-display--line-height: 1.02;
-  --text-statement: clamp(1.85rem, 1.05rem + 3.1vw, 4.1rem);
-  --text-statement--line-height: 1.08;
-  --text-h2: clamp(2.05rem, 1.35rem + 2.6vw, 3.9rem);
-  --text-h2--line-height: 1.04;
-  --text-h3: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
-  --text-h3--line-height: 1.18;
+  /* Type scale: three clear steps above body, all fluid. */
+  --text-display: clamp(2.6rem, 1.35rem + 4.2vw, 5.9rem);
+  --text-display--line-height: 1;
+  --text-h2: clamp(2.35rem, 1.35rem + 3.3vw, 4.9rem);
+  --text-h2--line-height: 1.02;
+  --text-statement: clamp(1.9rem, 1.1rem + 2.9vw, 3.9rem);
+  --text-statement--line-height: 1.1;
+  --text-h3: clamp(1.45rem, 1.18rem + 0.85vw, 2.05rem);
+  --text-h3--line-height: 1.15;
+  --text-lead: clamp(1.1rem, 1.02rem + 0.32vw, 1.3rem);
+  --text-lead--line-height: 1.55;
 }
 
 /* Theme-aware colours: sections set --fg/--muted/--line, utilities read them. */
@@ -40,19 +43,18 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-surface: var(--surface);
-  --color-accent: var(--accent);
 }
 
-/* z-index scale: raised 10 · nav 20 · dock 30 · sheet 40 · cursor 50 · skip 60 */
+/* z-index scale: raised 10 · nav 20 · dock 30 · sheet 40 · skip 60 */
 
 :root {
   --fg: var(--color-bone);
-  --muted: #a3a2a8;
-  --line: rgb(236 235 230 / 0.14);
+  --muted: #b3b2b7;
+  --line: rgb(236 235 230 / 0.15);
   --surface: var(--color-ink-2);
-  --accent: var(--color-cachet);
   --wrap: 1360px;
   --gutter: clamp(1.25rem, 0.6rem + 3.2vw, 3.5rem);
+  --section-y: clamp(5.5rem, 3rem + 7vw, 10rem);
   --nav-h: 76px;
   --dock-h: 64px;
   color-scheme: dark;
@@ -60,10 +62,11 @@
 
 .theme-dark {
   --fg: var(--color-bone);
-  --muted: #a3a2a8;
-  --line: rgb(236 235 230 / 0.14);
+  --muted: #b3b2b7;
+  --line: rgb(236 235 230 / 0.15);
   --surface: var(--color-ink-2);
-  --accent: var(--color-cachet);
+  --on-fg: var(--color-ink);
+  --sheen: rgb(255 255 255 / 0.75);
   background-color: var(--color-ink);
   color: var(--fg);
   color-scheme: dark;
@@ -71,10 +74,11 @@
 
 .theme-light {
   --fg: var(--color-ink);
-  --muted: #57565a;
-  --line: rgb(10 10 11 / 0.14);
+  --muted: #4d4c51;
+  --line: rgb(10 10 11 / 0.15);
   --surface: var(--color-paper-2);
-  --accent: var(--color-cachet-ink);
+  --on-fg: var(--color-bone);
+  --sheen: rgb(255 255 255 / 0.22);
   background-color: var(--color-paper);
   color: var(--fg);
   color-scheme: light;
@@ -93,30 +97,34 @@
   }
   body {
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 430;
     line-height: 1.6;
     font-feature-settings: 'kern', 'liga';
     overflow-x: clip;
   }
-  h1, h2, h3, .font-serif {
+  h1, h2, h3, h4, .font-serif {
     font-family: var(--font-serif);
     font-optical-sizing: auto;
-    font-weight: 400;
   }
+  h1, h2 { font-weight: 500; }
+  h3 { font-weight: 520; }
   h1, h2, h3 { text-wrap: balance; }
   p, li, dd { text-wrap: pretty; }
+  strong, b { font-weight: 620; }
 
-  ::selection { background: var(--color-cachet); color: #fff; }
+  ::selection { background: var(--color-bone); color: var(--color-ink); }
+  .theme-light ::selection { background: var(--color-ink); color: var(--color-bone); }
 
   :focus-visible {
-    outline: 2px solid var(--color-cachet);
+    outline: 2px solid currentColor;
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   /* Browser surfaces carry the palette too. */
   html { scrollbar-color: #3a3a40 var(--color-ink); scrollbar-width: thin; }
-  input, textarea, select { caret-color: var(--color-cachet); }
+  input, textarea, select { caret-color: currentColor; }
   a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 }
 
@@ -133,29 +141,22 @@ html.lenis, html.lenis body { height: auto; }
   padding-inline: var(--gutter);
 }
 
-@utility label {
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+@utility section-y {
+  padding-block: var(--section-y);
 }
 
-/* Brand caps, set like the wordmark */
-@utility caps {
+/* Small caps label: data labels only, never a kicker above a heading. */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
-}
-
-@property --beam-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
 }
 
 @layer components {
@@ -168,130 +169,89 @@ html.lenis, html.lenis body { height: auto; }
   transition: background-size 0.45s var(--ease-out-expo);
   text-decoration: none;
 }
-.link-draw:hover, .link-draw:focus-visible {
+.link-draw:hover, .link-draw:focus-visible,
+*:hover > .link-draw {
   background-size: 100% 1px;
   background-position: 0% 100%;
 }
 
-/* ───────────────────────── Beam button ─────────────────────────
-   A light travels around the button's edge (after Magic UI's Border Beam).
-   The ring is the border box minus the content box; the beam rides the
-   border with offset-path, with a conic fallback. */
-
-
-.beam-btn {
-  --beam-speed: 4.2s;
-  --beam-size: 84px;
+/* ───────────────────────── Buttons ─────────────────────────
+   Primary: a solid pill in the section's foreground colour. On hover a
+   single band of light crosses it once, like the sheen on the logo. */
+.btn {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
   min-height: 3.25rem;
-  padding: 0 1.6rem 0 1.5rem;
+  padding: 0 1.55rem 0 1.6rem;
   border-radius: 999px;
-  font-weight: 500;
-  font-size: 0.95rem;
-  letter-spacing: 0.01em;
-  color: var(--color-bone);
-  background:
-    radial-gradient(120px 60px at var(--mx, 50%) var(--my, 120%), rgb(224 69 43 / 0.22), transparent 70%),
-    linear-gradient(180deg, #1b1b1f, #0f0f11);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 10px 30px -12px rgb(0 0 0 / 0.6);
-  transition: transform 0.18s var(--ease-out-quart), box-shadow 0.4s var(--ease-out-expo);
+  font-size: 0.97rem;
+  font-weight: 580;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.18s var(--ease-out-quart);
 }
-.beam-btn::before {
-  /* resting hairline */
+.btn:active { transform: scale(0.98); }
+.btn .btn-arrow { transition: transform 0.45s var(--ease-out-expo); }
+.btn:hover .btn-arrow { transform: translateX(3px); }
+.btn .btn-arrow[data-dir='down'] { rotate: 90deg; }
+.btn:hover .btn-arrow[data-dir='down'] { transform: translateX(3px); }
+
+.btn-primary {
+  background: var(--fg);
+  color: var(--on-fg, var(--color-ink));
+}
+.btn-primary::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  border: 1px solid rgb(236 235 230 / 0.16);
-  pointer-events: none;
-}
-.beam-btn:hover { --beam-speed: 2.2s; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 14px 40px -14px rgb(224 69 43 / 0.45); }
-.beam-btn:active { transform: scale(0.97); }
-.beam-btn .beam {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  overflow: hidden;
-}
-.beam-btn .beam::after {
-  content: '';
-  position: absolute;
-  width: var(--beam-size);
-  aspect-ratio: 1;
-  offset-path: rect(0 auto auto 0 round 999px);
-  offset-anchor: 100% 50%;
-  background: linear-gradient(to left, #fff 0%, var(--color-cachet) 18%, rgb(224 69 43 / 0) 100%);
-  animation: beam-travel var(--beam-speed) linear infinite;
-}
-@supports not (offset-path: rect(0 auto auto 0)) {
-  .beam-btn .beam::after { display: none; }
-  .beam-btn .beam {
-    background: conic-gradient(from var(--beam-angle), transparent 0 62%, rgb(224 69 43 / 0.9) 82%, #fff 88%, transparent 90%);
-    animation: beam-spin var(--beam-speed) linear infinite;
-  }
-}
-@keyframes beam-travel { to { offset-distance: 100%; } }
-@keyframes beam-spin { to { --beam-angle: 360deg; } }
-
-/* Light variant for paper sections */
-.theme-light .beam-btn {
-  color: var(--color-bone);
-}
-
-/* Quiet secondary button */
-.ghost-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 3.25rem;
-  padding: 0 0.25rem;
-  font-weight: 500;
-  font-size: 0.95rem;
-  color: var(--fg);
-  transition: color 0.2s;
-}
-.ghost-btn .arrow { transition: transform 0.35s var(--ease-out-expo); }
-.ghost-btn:hover .arrow { transform: translateX(4px); }
-.ghost-btn:active { transform: translateY(1px); }
-
-/* ───────────────────────── Hairline that lights ───────────────────────── */
-.light-line {
-  position: relative;
-  height: 1px;
-  background: var(--line);
-  overflow: hidden;
-}
-.light-line::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, var(--color-cachet), #fff, transparent);
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, var(--sheen, rgb(255 255 255 / 0.75)) 50%, transparent 70%);
   transform: translateX(-110%);
-  opacity: 0;
+  pointer-events: none;
 }
-.light-line.is-lit::after {
-  opacity: 1;
-  animation: line-sweep 1.6s var(--ease-in-out-quart) forwards;
+.btn-primary:hover::after,
+.btn-primary:focus-visible::after {
+  transform: translateX(110%);
+  transition: transform 0.95s var(--ease-out-expo);
 }
-@keyframes line-sweep {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(380%); }
+
+/* Quiet: a hairline pill that fills a little on hover. */
+.btn-quiet {
+  color: var(--fg);
+  border: 1px solid var(--line);
+  background: transparent;
 }
+.btn-quiet:hover { border-color: color-mix(in oklab, var(--fg) 55%, transparent); background: color-mix(in oklab, var(--fg) 6%, transparent); }
+
+/* Text link with arrow, no box. */
+.btn-text {
+  min-height: 3.25rem;
+  padding-inline: 0.25rem;
+  color: var(--fg);
+  overflow: visible;
+}
+
+/* Round icon button (carousel arrows). */
+.btn-round {
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--fg);
+  transition: border-color 0.3s, background-color 0.3s, transform 0.18s var(--ease-out-quart);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-round:hover { border-color: color-mix(in oklab, var(--fg) 55%, transparent); background: color-mix(in oklab, var(--fg) 6%, transparent); }
+.btn-round:active { transform: scale(0.94); }
 
 /* ───────────────────────── Form fields ───────────────────────── */
 .field {
@@ -301,27 +261,28 @@ html.lenis, html.lenis body { height: auto; }
   border-bottom: 1px solid var(--line);
   padding: 0.85rem 0 0.75rem;
   font-size: 1.05rem;
+  font-weight: 450;
   color: var(--fg);
   border-radius: 0;
   transition: border-color 0.25s;
   appearance: none;
 }
 .field::placeholder { color: color-mix(in oklab, var(--muted) 70%, transparent); }
-.field:focus { outline: none; border-bottom-color: var(--color-cachet); }
-.field[aria-invalid='true'] { border-bottom-color: var(--color-cachet); }
-select.field {
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-}
-select.field option { background: var(--color-ink-2); color: var(--color-bone); }
-
+.field:focus { outline: none; border-bottom-color: var(--fg); }
+.field[aria-invalid='true'] { border-bottom-color: var(--fg); border-bottom-width: 2px; }
 }
 
-/* ───────────────────────── Custom cursor ───────────────────────── */
-html.has-cursor, html.has-cursor * { cursor: none !important; }
-html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
+/* ───────────────────────── Intro ─────────────────────────
+   The logo plays first; the navigation waits for it. */
+.intro-wait {
+  transition: opacity 0.8s var(--ease-out-expo), translate 0.8s var(--ease-out-expo);
+}
+html:not([data-intro='done']) .intro-wait {
+  opacity: 0;
+  translate: 0 -10px;
+  pointer-events: none;
+}
+html:not([data-intro='done']) .intro-wait-up { translate: 0 18px; }
 
 /* ───────────────────────── Reduced motion ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -331,13 +292,9 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .beam-btn .beam::after { offset-distance: 30%; }
 }
 
-/* ───────────────────────── Entrances & phone dock ───────────────────────── */
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes dock-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-
+/* ───────────────────────── Phone dock ───────────────────────── */
 .dock-progress { opacity: 0; transform: scaleX(0); }
 @supports (animation-timeline: scroll()) {
   .dock-progress {

@@ -3,7 +3,7 @@ import { useDict } from '../../lib/i18n'
 import { scrollToId } from '../../lib/scroll'
 import { LogoMark, type LogoMarkHandle } from '../logo/LogoMark'
 import { LangSwitch } from '../Nav'
-import { ArrowIcon } from '../ui/BeamButton'
+import { ArrowIcon } from '../ui/Button'
 
 export function Footer({ onSwitchLang }: { onSwitchLang: () => void }) {
   const d = useDict()
@@ -26,7 +26,7 @@ export function Footer({ onSwitchLang }: { onSwitchLang: () => void }) {
             >
               <LogoMark ref={mark} className="w-[64px]" />
             </button>
-            <p className="max-w-[44ch] text-[0.95rem] leading-relaxed text-muted">{d.footer.perimeter}</p>
+            <p className="max-w-[44ch] text-[1rem] leading-relaxed text-muted">{d.footer.perimeter}</p>
           </div>
           <nav aria-label="Sections" className="lg:col-span-3 lg:col-start-7">
             <ul className="grid grid-cols-2 gap-x-6 gap-y-1 lg:grid-cols-1">
@@ -49,15 +49,15 @@ export function Footer({ onSwitchLang }: { onSwitchLang: () => void }) {
           <div className="flex flex-col items-start gap-2 lg:col-span-3 lg:col-start-10">
             <p className="text-muted">{d.footer.rights}</p>
             <LangSwitch onSwitch={onSwitchLang} className="-ml-3" />
-            <button type="button" onClick={() => scrollToId('top')} className="ghost-btn">
+            <button type="button" onClick={() => scrollToId('top')} className="group inline-flex min-h-11 items-center gap-2.5 font-medium">
               <span className="link-draw">{d.footer.back}</span>
-              <ArrowIcon dir="up" className="arrow size-4" />
+              <ArrowIcon dir="up" className="size-4 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5" />
             </button>
           </div>
         </div>
 
         <div className="mt-[clamp(3.5rem,8vw,6rem)] select-none" aria-hidden>
-          <p className="whitespace-nowrap text-center font-serif text-[clamp(2.6rem,11.6vw,11.5rem)] uppercase leading-[0.9] tracking-[0.06em] text-bone [font-variation-settings:'opsz'_60]">
+          <p className="whitespace-nowrap text-center font-serif text-[clamp(2.6rem,11.6vw,11.5rem)] font-medium uppercase leading-[0.9] tracking-[0.06em] text-bone [font-variation-settings:'opsz'_60]">
             Secure Perf
           </p>
           <p className="label mt-5 text-center text-[clamp(0.62rem,0.5rem+0.5vw,0.9rem)] tracking-[0.42em] text-muted">

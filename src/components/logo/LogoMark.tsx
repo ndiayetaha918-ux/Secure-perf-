@@ -81,7 +81,6 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
   const ghosts = useRef<(SVGGElement | null)[]>([])
   const traceRefs = useRef<(SVGPathElement | null)[]>([])
   const sheenStop = useRef<SVGLinearGradientElement>(null)
-  const glow = useRef<SVGCircleElement>(null)
   const pair = useRef<SVGGElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const state = useRef({ t: waitForPlay ? 0 : 1, short: false, nx: 0, ny: 0, spread: 0 })
@@ -140,17 +139,13 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
         tl.to(s, { t: 1, duration: short ? 0.9 : 1.5, ease: 'none', onUpdate: render })
         tl.call(() => onLock?.(), [], short ? 0.7 : 1.32)
         if (!short) {
-          // lock: a breath of scale, a glow, the light around the outline, the sheen
+          // lock: a breath of scale, a light running round the outline, the sheen
           tl.fromTo(
             pair.current,
             { scale: 1, svgOrigin: `${CX} ${CY}` },
             { scale: 1.025, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1, svgOrigin: `${CX} ${CY}` },
             1.42,
           )
-          if (glow.current) {
-            tl.fromTo(glow.current, { opacity: 0, attr: { r: 40 } }, { opacity: 0.32, attr: { r: 175 }, duration: 0.3, ease: 'power2.out' }, 1.4)
-            tl.to(glow.current, { opacity: 0, duration: 0.7, ease: 'power2.inOut' }, 1.7)
-          }
           const tr = traceRefs.current.filter(Boolean) as SVGPathElement[]
           if (tr.length) {
             tl.set(tr, { opacity: 1, strokeDashoffset: 0.18 }, 1.4)
@@ -215,14 +210,8 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
             <stop offset="0.5" stopColor="#fff" stopOpacity="0.95" />
             <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
-          <radialGradient id={`glow-${uid}`}>
-            <stop offset="0" stopColor="#e0452b" stopOpacity="0.55" />
-            <stop offset="0.5" stopColor="#e0452b" stopOpacity="0.12" />
-            <stop offset="1" stopColor="#e0452b" stopOpacity="0" />
-          </radialGradient>
         </defs>
       )}
-      {metal && <circle ref={glow} cx={CX} cy={CY} r="40" fill={`url(#glow-${uid})`} opacity="0" />}
       <g ref={pair}>
       {[0, 1].map((k) => (
         <g key={k} aria-hidden fill={fill}>
@@ -242,13 +231,12 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
             ref={(el) => { traceRefs.current[0] = el }}
             d={BRANCH_TOP}
             fill="none"
-            stroke="#e0452b"
-            strokeWidth="1.8"
+            stroke="#ffffff"
+            strokeWidth="1.6"
             pathLength={1}
             strokeDasharray="0.18 0.82"
             strokeLinecap="round"
             opacity="0"
-            style={{ filter: 'drop-shadow(0 0 3px rgb(224 69 43 / 0.9))' }}
           />
         )}
       </g>
@@ -260,13 +248,12 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
             ref={(el) => { traceRefs.current[1] = el }}
             d={BRANCH_BOTTOM}
             fill="none"
-            stroke="#e0452b"
-            strokeWidth="1.8"
+            stroke="#ffffff"
+            strokeWidth="1.6"
             pathLength={1}
             strokeDasharray="0.18 0.82"
             strokeLinecap="round"
             opacity="0"
-            style={{ filter: 'drop-shadow(0 0 3px rgb(224 69 43 / 0.9))' }}
           />
         )}
       </g>

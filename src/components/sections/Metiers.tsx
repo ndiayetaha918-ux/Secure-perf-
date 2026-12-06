@@ -4,7 +4,8 @@ import { useDict } from '../../lib/i18n'
 import { useDesktop, useReducedMotion } from '../../lib/media'
 import { scrollToId } from '../../lib/scroll'
 import { cn } from '../../lib/cn'
-import { ArrowIcon, PlusIcon } from '../ui/BeamButton'
+import { ArrowIcon, PlusIcon } from '../ui/Button'
+import { SectionHead } from '../ui/SectionHead'
 import type { Dict } from '../../content/types'
 import type { Level } from '../three/MetierObject'
 
@@ -12,13 +13,19 @@ const MetierObject = lazy(() => import('../three/MetierObject'))
 
 const EXPO = [0.16, 1, 0.3, 1] as const
 
+/** Checked once, and the probe context is released straight away. */
+let webgl: boolean | null = null
 function hasWebGL() {
+  if (webgl !== null) return webgl
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    const ctx = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null
+    webgl = !!ctx
+    ctx?.getExtension('WEBGL_lose_context')?.loseContext()
   } catch {
-    return false
+    webgl = false
   }
+  return webgl
 }
 
 export function openPractice(code: string) {
@@ -53,8 +60,8 @@ function ServiceList({ item, className }: { item: Item; className?: string }) {
   return (
     <ul className={cn('flex flex-col', className)}>
       {item.services.map((s) => (
-        <li key={s.code} className="flex gap-4 border-b border-line py-2.5 text-[0.92rem] leading-snug last:border-0">
-          <span className="w-9 shrink-0 font-medium tabular text-cachet">{s.code}</span>
+        <li key={s.code} className="flex items-baseline gap-3 border-b border-line py-2.5 text-[0.95rem] leading-snug last:border-0">
+          <span className="w-10 shrink-0 text-[0.82rem] font-semibold tabular tracking-[0.04em] text-muted">{s.code}</span>
           <span className="text-fg/90">{s.label}</span>
         </li>
       ))}
@@ -87,103 +94,95 @@ export function Metiers() {
 
   return (
     <section id="metiers" ref={section} aria-labelledby="metiers-title" className="theme-dark relative overflow-clip">
-      <div className="wrap grid gap-6 pb-10 pt-[clamp(5.5rem,10vw,9rem)] lg:grid-cols-12 lg:items-end lg:pb-14">
-        <h2 id="metiers-title" className="text-h2 tracking-[-0.02em] lg:col-span-6">
-          {d.metiers.title}
-        </h2>
-        <p className="max-w-[48ch] leading-relaxed text-muted lg:col-span-5 lg:col-start-8">{d.metiers.intro}</p>
-      </div>
+      <SectionHead
+        id="metiers-title"
+        title={d.metiers.title}
+        intro={d.metiers.intro}
+        className="wrap pb-[clamp(3rem,6vw,5rem)] pt-[var(--section-y)]"
+      />
       {desktop ? <DesktopBands mount={mount} /> : <TouchBands mount={mount} />}
     </section>
   )
 }
 
-/* ─────────── Desktop: bands that open under the pointer ─────────── */
+/* ─────────── Desktop: bands that open under the pointer ───────────
+   Each object lives inside its band and is scaled to the band's height,
+   so nothing can spill into the next one. */
+const OBJECT_SCALE = { idle: 0.72, on: 1.08, off: 0.3 } as const
+
 function DesktopBands({ mount }: { mount: boolean }) {
   const d = useDict()
   const [active, setActive] = useState<number | null>(null)
 
   return (
     <div
-      className="flex h-[clamp(620px,82vh,800px)] flex-col border-b border-line"
+      className="flex h-[clamp(600px,80vh,780px)] flex-col border-b border-line"
       onPointerLeave={(e) => e.pointerType === 'mouse' && setActive(null)}
     >
       {d.metiers.items.map((m, i) => {
         const on = active === i
         const level: Level = active === null ? 'idle' : on ? 'on' : 'off'
-        const grow = active === null ? 1 : on ? 2.6 : 0.72
+        const grow = active === null ? 1 : on ? 2.7 : 0.62
         return (
           <article
             key={m.key}
-            className="relative min-h-0 transition-[flex-grow] duration-[900ms] ease-[var(--ease-out-expo)]"
-            style={{ flexGrow: grow, flexBasis: 0 }}
+            className="relative min-h-0 overflow-hidden border-t border-line transition-[flex-grow,background-color] duration-[800ms] ease-[var(--ease-out-expo)]"
+            style={{ flexGrow: grow, flexBasis: 0, backgroundColor: on ? 'var(--color-ink-2)' : 'transparent' }}
             onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
             onFocusCapture={() => setActive(i)}
-            data-cursor={on ? undefined : d.metiers.cursor}
           >
-            <div className={cn('light-line absolute inset-x-0 top-0 z-[1]', on && 'is-lit')} />
-            {/* glow behind the object */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 transition-opacity duration-700"
-              style={{
-                opacity: on ? 1 : 0,
-                background: 'radial-gradient(40% 70% at 82% 50%, rgb(224 69 43 / 0.10), transparent 70%)',
-              }}
-            />
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="wrap grid h-full grid-cols-12 content-start gap-x-8 py-[clamp(1rem,2.4vh,1.75rem)]">
-                <h3 className="col-span-8">
-                  <button
-                    type="button"
-                    aria-expanded={on}
-                    onClick={() => setActive(on ? null : i)}
-                    className="text-left font-serif text-[clamp(2.1rem,0.55rem+3.05vw,3.9rem)] uppercase leading-[0.98] tracking-[0.03em] [font-variation-settings:'opsz'_60]"
-                  >
-                    <span className="mr-[0.35em] text-muted transition-colors duration-500" style={{ color: on ? 'var(--color-cachet)' : undefined }}>
-                      {i + 1}.
-                    </span>
-                    {m.title}
-                  </button>
-                </h3>
-                <p
-                  className="label col-span-8 mt-3 text-muted transition-opacity duration-500"
-                  style={{ opacity: level === 'off' ? 0 : 1 }}
+            <div className="wrap grid h-full grid-cols-12 content-start gap-x-8 py-[clamp(1.1rem,2.6vh,1.9rem)]">
+              <h3 className="col-span-8">
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  onClick={() => setActive(on ? null : i)}
+                  className="text-left font-serif text-[clamp(2.2rem,0.7rem+3vw,3.9rem)] font-medium uppercase leading-[0.98] tracking-[0.02em]"
                 >
-                  {m.short}
-                </p>
-                <div
-                  className="col-span-5 mt-7 flex flex-col gap-6 transition-[opacity,translate] duration-700 ease-[var(--ease-out-expo)]"
-                  style={{ opacity: on ? 1 : 0, translate: on ? '0 0' : '0 16px', transitionDelay: on ? '180ms' : '0ms' }}
-                  aria-hidden={!on}
+                  <span className="mr-[0.32em] transition-colors duration-500" style={{ color: on ? 'var(--fg)' : 'var(--color-steel)' }}>
+                    {i + 1}.
+                  </span>
+                  {m.title}
+                </button>
+              </h3>
+              <p
+                className="label col-span-8 mt-3 text-muted transition-opacity duration-500"
+                style={{ opacity: level === 'off' ? 0 : 1 }}
+              >
+                {m.short}
+              </p>
+              <div
+                className="col-span-4 col-start-1 row-start-3 mt-8 flex flex-col gap-6 transition-[opacity,translate] duration-700 ease-[var(--ease-out-expo)]"
+                style={{ opacity: on ? 1 : 0, translate: on ? '0 0' : '0 14px', transitionDelay: on ? '160ms' : '0ms' }}
+                aria-hidden={!on}
+              >
+                <p className="text-lead">{m.text}</p>
+                <button
+                  type="button"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => openPractice(m.practice)}
+                  className="group/link inline-flex min-h-11 items-center gap-2.5 self-start font-medium"
                 >
-                  <p className="max-w-[46ch] text-[1.05rem] leading-relaxed">{m.text}</p>
-                  <button
-                    type="button"
-                    tabIndex={on ? 0 : -1}
-                    onClick={() => openPractice(m.practice)}
-                    className="ghost-btn self-start"
-                  >
-                    <span className="link-draw">{d.metiers.link}</span>
-                    <ArrowIcon className="arrow size-4" />
-                  </button>
-                </div>
-                <div
-                  className="col-span-3 mt-7 transition-[opacity,translate] duration-700 ease-[var(--ease-out-expo)]"
-                  style={{ opacity: on ? 1 : 0, translate: on ? '0 0' : '0 16px', transitionDelay: on ? '260ms' : '0ms' }}
-                  aria-hidden={!on}
-                >
-                  <p className="label mb-2 text-muted">{d.metiers.servicesLabel}</p>
-                  <ServiceList item={m} />
-                </div>
+                  <span className="link-draw">{d.metiers.link}</span>
+                  <ArrowIcon className="size-4 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover/link:translate-x-1" />
+                </button>
+              </div>
+              <div
+                className="col-span-4 col-start-5 row-start-3 mt-8 transition-[opacity,translate] duration-700 ease-[var(--ease-out-expo)]"
+                style={{ opacity: on ? 1 : 0, translate: on ? '0 0' : '0 14px', transitionDelay: on ? '240ms' : '0ms' }}
+                aria-hidden={!on}
+              >
+                <p className="label mb-1.5 text-muted">{d.metiers.servicesLabel}</p>
+                <ServiceList item={m} />
               </div>
             </div>
-            <ObjectSlot
-              item={m}
-              level={level}
-              mount={mount}
-              className="pointer-events-none absolute right-[calc(var(--gutter)-1.5rem)] top-1/2 z-[2] size-[clamp(250px,25vw,380px)] -translate-y-1/2"
-            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute right-[calc(var(--gutter)-1rem)] top-1/2 size-[clamp(280px,25vw,370px)] transition-transform duration-[800ms] ease-[var(--ease-out-expo)]"
+              style={{ transform: `translateY(-50%) scale(${OBJECT_SCALE[level]})` }}
+            >
+              <ObjectSlot item={m} level={level} mount={mount} className="size-full" />
+            </div>
           </article>
         )
       })}
@@ -232,26 +231,27 @@ function TouchBands({ mount }: { mount: boolean }) {
               className="absolute inset-0 origin-left bg-ink-3 transition-transform duration-[1100ms] ease-[var(--ease-out-expo)]"
               style={{ transform: on ? 'scaleX(1)' : 'scaleX(0)' }}
             />
-            <div className={cn('light-line absolute inset-x-0 top-0', on && 'is-lit')} />
             <div className="wrap relative py-8">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="pt-2 font-serif text-[clamp(1.9rem,1rem+4.6vw,2.8rem)] uppercase leading-[1] tracking-[0.03em]">
-                  <span
-                    className="mr-[0.3em] transition-colors duration-500"
-                    style={{ color: on ? 'var(--color-cachet)' : 'var(--muted)' }}
-                  >
-                    {i + 1}.
-                  </span>
-                  {m.title}
-                </h3>
-                <ObjectSlot item={m} level={level} mount={mount} className="-my-6 -mr-2 size-[136px] shrink-0 sm:size-[170px]" />
+              {/* number and object share a row, so the title keeps the full width */}
+              <div className="flex items-center justify-between gap-3">
+                <span
+                  aria-hidden
+                  className="font-serif text-[clamp(2.6rem,1.6rem+4.8vw,3.6rem)] font-medium leading-none transition-colors duration-500"
+                  style={{ color: on ? 'var(--fg)' : 'var(--color-steel)' }}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <ObjectSlot item={m} level={level} mount={mount} className="-my-5 -mr-2 size-[128px] shrink-0 sm:size-[160px]" />
               </div>
+              <h3 className="mt-3 font-serif text-[clamp(1.95rem,1rem+4.8vw,2.9rem)] font-medium uppercase leading-[1] tracking-[0.02em]">
+                {m.title}
+              </h3>
               <p className="label mt-4 text-muted">{m.short}</p>
-              <p className="mt-5 text-[1.02rem] leading-relaxed">{m.text}</p>
-              <ul className="mt-5 flex flex-col gap-1.5 text-[0.95rem] text-muted">
+              <p className="mt-5 text-lead">{m.text}</p>
+              <ul className="mt-5 flex flex-col gap-2 text-[1rem] text-muted">
                 {m.points.map((p) => (
                   <li key={p} className="flex gap-3">
-                    <span aria-hidden className="mt-[0.6em] size-[5px] shrink-0 bg-cachet" />
+                    <span aria-hidden className="mt-[0.62em] size-[5px] shrink-0 bg-fg/70" />
                     {p}
                   </li>
                 ))}
@@ -278,9 +278,9 @@ function TouchBands({ mount }: { mount: boolean }) {
                     className="overflow-hidden"
                   >
                     <ServiceList item={m} className="pt-2" />
-                    <button type="button" onClick={() => openPractice(m.practice)} className="ghost-btn mt-2">
+                    <button type="button" onClick={() => openPractice(m.practice)} className="mt-2 inline-flex min-h-12 items-center gap-2.5 font-medium">
                       <span className="link-draw">{d.metiers.link}</span>
-                      <ArrowIcon className="arrow size-4" />
+                      <ArrowIcon className="size-4" />
                     </button>
                   </motion.div>
                 )}

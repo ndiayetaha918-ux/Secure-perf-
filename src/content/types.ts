@@ -55,10 +55,7 @@ export interface Dict {
     h1: string
     lead: string
     ctaSecondary: string
-    facts: { label: string; value: string }[]
     tagline: string
-    replay: string
-    replayCursor: string
   }
   cabinet: {
     statement: string
@@ -71,7 +68,6 @@ export interface Dict {
   metiers: {
     title: string
     intro: string
-    cursor: string
     servicesLabel: string
     toggleOpen: string
     toggleClose: string
@@ -89,14 +85,32 @@ export interface Dict {
   catalogue: {
     title: string
     intro: string
-    quote: string
-    labels: { audience: string; duration: string; deliverables: string; practices: string; open: string }
+    labels: {
+      audience: string
+      duration: string
+      deliverables: string
+      practices: string
+      /** Steps of the guided reading: practice, service, detail. */
+      steps: [string, string, string]
+      /** "{n} prestations" */
+      count: string
+      back: string
+      modules: string
+    }
     practices: Practice[]
     modulesTitle: string
     modulesNote: string
     modules: { title: string; duration: string; audience: string }[]
-    packsTitle: string
+  }
+  offers: {
+    title: string
+    intro: string
+    note: string
+    kinds: { pack: string; formule: string }
+    duration: string
+    controls: { region: string; prev: string; next: string; slide: string; goTo: string }
     packs: { name: string; content: string; duration: string }[]
+    formules: { name: string; text: string }[]
   }
   clients: {
     title: string
@@ -112,7 +126,6 @@ export interface Dict {
   founders: {
     title: string
     intro: string
-    cursor: string
     labels: {
       career: string
       expertise: string
@@ -131,10 +144,6 @@ export interface Dict {
     notTitle: string
     notItems: string[]
     notNote: string
-  }
-  engage: {
-    title: string
-    items: { name: string; text: string }[]
   }
   contact: {
     title: string

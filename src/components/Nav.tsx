@@ -4,11 +4,11 @@ import { scrollToId, ScrollTrigger } from '../lib/scroll'
 import { useActiveSection } from '../lib/useActiveSection'
 import { cn } from '../lib/cn'
 import { LogoMark, type LogoMarkHandle } from './logo/LogoMark'
-import { BeamButton } from './ui/BeamButton'
+import { Button } from './ui/Button'
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn('font-serif uppercase leading-none tracking-[0.1em] [font-variation-settings:"opsz"_30]', className)}>
+    <span className={cn('font-serif font-medium uppercase leading-none tracking-[0.1em] [font-variation-settings:"opsz"_30]', className)}>
       Secure Perf
     </span>
   )
@@ -58,7 +58,7 @@ export function Nav({ onSwitchLang }: { onSwitchLang: () => void }) {
   return (
     <header
       className={cn(
-        'theme-dark fixed inset-x-0 top-0 z-20 !bg-transparent transition-transform duration-500 ease-[var(--ease-out-expo)] motion-safe:animate-[fade-in_0.9s_1.05s_both]',
+        'theme-dark intro-wait fixed inset-x-0 top-0 z-20 !bg-transparent transition-transform duration-500 ease-[var(--ease-out-expo)]',
         hidden && '-translate-y-full',
       )}
     >
@@ -98,14 +98,14 @@ export function Nav({ onSwitchLang }: { onSwitchLang: () => void }) {
                       scrollToId(item.id)
                     }}
                     className={cn(
-                      'relative flex h-11 items-center gap-2 px-3 text-[0.9rem] transition-colors',
+                      'relative flex h-11 items-center gap-2 px-2.5 text-[0.92rem] font-medium transition-colors xl:px-3',
                       on ? 'text-fg' : 'text-muted hover:text-fg',
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        'size-[5px] bg-cachet transition-[scale,opacity] duration-500 ease-[var(--ease-out-expo)]',
+                        'size-[5px] bg-fg transition-[scale,opacity] duration-500 ease-[var(--ease-out-expo)]',
                         on ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
                       )}
                     />
@@ -119,12 +119,14 @@ export function Nav({ onSwitchLang }: { onSwitchLang: () => void }) {
 
         <div className="flex items-center gap-2">
           <LangSwitch onSwitch={onSwitchLang} />
-          <BeamButton
-            className="hidden min-h-11 px-5 text-[0.85rem] lg:inline-flex"
+          <Button
+            variant="quiet"
+            arrow={false}
+            className="hidden !min-h-11 !px-5 !text-[0.88rem] lg:inline-flex"
             onClick={() => scrollToId('contact')}
           >
             {d.nav.cta}
-          </BeamButton>
+          </Button>
         </div>
       </div>
     </header>

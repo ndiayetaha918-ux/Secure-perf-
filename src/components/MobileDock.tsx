@@ -5,7 +5,7 @@ import { lockScroll, scrollToId } from '../lib/scroll'
 import { useActiveSection } from '../lib/useActiveSection'
 import { cn } from '../lib/cn'
 import { LogoMark, type LogoMarkHandle } from './logo/LogoMark'
-import { BeamButton } from './ui/BeamButton'
+import { Button } from './ui/Button'
 import { LangSwitch } from './Nav'
 
 const EXPO = [0.16, 1, 0.3, 1] as const
@@ -16,7 +16,7 @@ const EXPO = [0.16, 1, 0.3, 1] as const
  */
 export function MobileDock({ onSwitchLang }: { onSwitchLang: () => void }) {
   const d = useDict()
-  const ids = ['top', 'cabinet', 'metiers', 'prestations', 'interlocuteurs', 'methode', 'fondateurs', 'engagements', 'contact']
+  const ids = ['top', 'cabinet', 'metiers', 'prestations', 'offres', 'interlocuteurs', 'methode', 'fondateurs', 'engagements', 'contact']
   const active = useActiveSection(ids)
   const [open, setOpen] = useState(false)
   const mark = useRef<LogoMarkHandle>(null)
@@ -40,14 +40,14 @@ export function MobileDock({ onSwitchLang }: { onSwitchLang: () => void }) {
   return (
     <>
       <div
-        className="theme-dark fixed inset-x-3 z-30 !bg-transparent motion-safe:animate-[dock-in_0.9s_1.5s_both] lg:hidden"
+        className="theme-dark intro-wait intro-wait-up fixed inset-x-3 z-30 !bg-transparent lg:hidden"
         style={{ bottom: 'max(12px, env(safe-area-inset-bottom))' }}
       >
         <nav
           aria-label="Navigation"
           className="relative flex h-[var(--dock-h)] items-center gap-1 rounded-full border border-white/10 bg-ink-2/95 p-1.5 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.9)]"
         >
-          <span aria-hidden className="dock-progress pointer-events-none absolute inset-x-8 top-0 h-px origin-left bg-cachet" />
+          <span aria-hidden className="dock-progress pointer-events-none absolute inset-x-8 top-0 h-px origin-left bg-bone/70" />
           <button
             type="button"
             aria-label={d.nav.top}
@@ -188,12 +188,12 @@ function MenuSheet({
                   e.preventDefault()
                   onGo(item.id)
                 }}
-                className="flex items-center justify-between py-4 font-serif text-[2.1rem] leading-tight active:text-muted"
+                className="flex items-center justify-between py-3.5 font-serif text-[2rem] font-medium leading-tight active:text-muted"
               >
                 {item.label}
                 <span
                   aria-hidden
-                  className={cn('size-2 bg-cachet transition-opacity', active === item.id ? 'opacity-100' : 'opacity-0')}
+                  className={cn('size-2 bg-bone transition-opacity', active === item.id ? 'opacity-100' : 'opacity-0')}
                 />
               </a>
             </motion.li>
@@ -206,9 +206,9 @@ function MenuSheet({
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4, duration: 0.5 }}
       >
-        <BeamButton className="w-full" onClick={() => onGo('contact')}>
+        <Button className="w-full" onClick={() => onGo('contact')}>
           {d.nav.cta}
-        </BeamButton>
+        </Button>
         <div className="flex items-center justify-between text-muted">
           <span className="text-sm">{d.contact.details.placeValue}</span>
           <LangSwitch onSwitch={onSwitchLang} className="-mr-3" />

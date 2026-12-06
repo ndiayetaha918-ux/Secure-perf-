@@ -1,23 +1,21 @@
 import { useDict } from '../../lib/i18n'
+import { SectionHead } from '../ui/SectionHead'
 
+/** Who the firm works with: four groups, the name first. */
 export function Clients() {
   const d = useDict()
   return (
-    <section id="interlocuteurs" aria-labelledby="clients-title" className="theme-light relative">
-      <div className="wrap pb-[clamp(5rem,10vw,8.5rem)]">
-        <div className="grid gap-10 border-t border-line pt-[clamp(3rem,6vw,5rem)] lg:grid-cols-12">
-          <h2 id="clients-title" className="text-h2 tracking-[-0.02em] lg:col-span-4">
-            {d.clients.title}
-          </h2>
-          <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
-            {d.clients.groups.map((g) => (
-              <li key={g.name} className="flex flex-col gap-3 border-t border-line py-7 first:border-t-0 sm:[&:nth-child(2)]:border-t-0 sm:first:pt-0 sm:[&:nth-child(2)]:pt-0 max-sm:first:pt-0">
-                <h3 className="font-serif text-[1.45rem] leading-tight">{g.name}</h3>
-                <p className="leading-relaxed text-muted">{g.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section id="interlocuteurs" aria-labelledby="clients-title" className="theme-light section-y relative">
+      <div className="wrap">
+        <SectionHead id="clients-title" title={d.clients.title} />
+        <ul className="mt-[clamp(3rem,6vw,4.5rem)] grid gap-x-10 border-t border-line sm:grid-cols-2">
+          {d.clients.groups.map((g) => (
+            <li key={g.name} className="flex flex-col gap-3 border-b border-line py-8">
+              <h3 className="max-w-[28ch] font-serif text-[clamp(1.5rem,1.25rem+0.75vw,1.95rem)] font-medium leading-tight">{g.name}</h3>
+              <p className="max-w-[48ch] text-[1.02rem] leading-relaxed text-muted">{g.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

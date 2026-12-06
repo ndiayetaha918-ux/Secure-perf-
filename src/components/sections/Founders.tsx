@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useDict } from '../../lib/i18n'
 import { useDesktop } from '../../lib/media'
 import { cn } from '../../lib/cn'
-import { PlusIcon } from '../ui/BeamButton'
+import { PlusIcon } from '../ui/Button'
+import { SectionHead } from '../ui/SectionHead'
 import type { Founder } from '../../content/types'
 import { MARK_VIEWBOX, BRANCH_BOTTOM, BRANCH_TOP } from '../logo/paths'
 
@@ -17,7 +18,7 @@ const PHOTOS = import.meta.glob('../../assets/founders/*.{jpg,jpeg,webp,png,avif
 }) as Record<string, string>
 const photoFor = (slug: string) => Object.entries(PHOTOS).find(([k]) => k.includes(`/${slug}.`))?.[1]
 
-function Portrait({ person, shift = false, className }: { person: Founder; shift?: boolean; className?: string }) {
+function Portrait({ person, className }: { person: Founder; className?: string }) {
   const src = photoFor(person.slug)
   if (src) {
     return (
@@ -26,8 +27,7 @@ function Portrait({ person, shift = false, className }: { person: Founder; shift
         alt={person.name}
         loading="lazy"
         className={cn(
-          'size-full object-cover grayscale-[0.85] contrast-[1.05] transition-[object-position,filter,scale] duration-[900ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] group-hover:grayscale-[0.4]',
-          shift ? 'object-[20%_30%]' : 'object-[50%_30%]',
+          'size-full object-cover object-[50%_30%] grayscale contrast-[1.05]',
           className,
         )}
       />
@@ -35,7 +35,7 @@ function Portrait({ person, shift = false, className }: { person: Founder; shift
   }
   // No photograph yet: a monogram slot in the house style.
   return (
-    <div className={cn('relative size-full overflow-hidden bg-ink-3', className)} aria-hidden>
+    <div className={cn('@container relative size-full overflow-hidden bg-ink-3', className)} aria-hidden>
       <div
         className="absolute inset-0"
         style={{
@@ -47,11 +47,8 @@ function Portrait({ person, shift = false, className }: { person: Founder; shift
         <path d={BRANCH_TOP} />
         <path d={BRANCH_BOTTOM} />
       </svg>
-      <div
-        className="absolute inset-0 flex items-center justify-center transition-transform duration-[900ms] ease-[var(--ease-out-expo)]"
-        style={{ transform: shift ? 'translateX(-29%)' : 'none' }}
-      >
-        <span className="font-serif text-[clamp(4.5rem,2rem+6vw,8.5rem)] leading-none tracking-[0.02em] text-bone/85 [font-variation-settings:'opsz'_60]">
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="font-serif text-[40cqw] font-medium leading-none tracking-[0.02em] text-bone/85">
           {person.initials}
         </span>
       </div>
@@ -65,18 +62,18 @@ function Bio({ person, className }: { person: Founder; className?: string }) {
   if (!person.career) {
     return (
       <div className={className}>
-        <p className="leading-relaxed text-muted">{L.pending}</p>
+        <p className="text-lead text-muted">{L.pending}</p>
       </div>
     )
   }
   return (
     <div className={cn('flex flex-col gap-6', className)}>
-      {person.summary && <p className="font-serif text-[1.3rem] leading-snug">{person.summary}</p>}
+      {person.summary && <p className="font-serif text-[1.35rem] font-medium leading-snug">{person.summary}</p>}
       <div>
         <h4 className="label text-muted">{L.career}</h4>
         <ul className="mt-2.5 flex flex-col gap-2">
           {person.career.map((c) => (
-            <li key={c} className="text-[0.95rem] leading-relaxed">
+            <li key={c} className="text-[1rem] leading-relaxed">
               {c}
             </li>
           ))}
@@ -87,7 +84,7 @@ function Bio({ person, className }: { person: Founder; className?: string }) {
           <h4 className="label text-muted">{L.expertise}</h4>
           <ul className="mt-3 flex flex-wrap gap-2">
             {person.expertise.map((x) => (
-              <li key={x} className="rounded-full border border-line px-3 py-1.5 text-[0.85rem] leading-tight">
+              <li key={x} className="rounded-full border border-line px-3 py-1.5 text-[0.88rem] leading-tight">
                 {x}
               </li>
             ))}
@@ -99,8 +96,8 @@ function Bio({ person, className }: { person: Founder; className?: string }) {
           <h4 className="label text-muted">{L.qualifications}</h4>
           <ul className="mt-2.5 flex flex-col">
             {person.qualifications.map((q) => (
-              <li key={q} className="flex gap-3 border-b border-line py-2 text-[0.92rem] leading-snug last:border-0">
-                <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 bg-cachet" />
+              <li key={q} className="flex gap-3 border-b border-line py-2 text-[0.97rem] leading-snug last:border-0">
+                <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 bg-fg/70" />
                 {q}
               </li>
             ))}
@@ -121,74 +118,81 @@ export function Founders() {
   const d = useDict()
   const desktop = useDesktop()
   return (
-    <section id="fondateurs" aria-labelledby="founders-title" className="theme-dark relative">
-      <div className="wrap py-[clamp(5.5rem,10vw,9rem)]">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 id="founders-title" className="text-h2 tracking-[-0.02em] lg:col-span-6">
-            {d.founders.title}
-          </h2>
-          <p className="max-w-[48ch] leading-relaxed text-muted lg:col-span-5 lg:col-start-8">{d.founders.intro}</p>
-        </div>
-        <div className="mt-[clamp(2.5rem,5vw,4rem)]">{desktop ? <FounderColumns /> : <FounderStack />}</div>
+    <section id="fondateurs" aria-labelledby="founders-title" className="theme-light section-y relative">
+      <div className="wrap">
+        <SectionHead id="founders-title" title={d.founders.title} intro={d.founders.intro} />
+        <div className="mt-[clamp(3rem,6vw,4.5rem)]">{desktop ? <FounderPanel /> : <FounderStack />}</div>
 
-        <div className="mt-[clamp(3.5rem,7vw,6rem)] grid gap-6 border-t border-line pt-10 lg:grid-cols-12">
+        <div className="mt-[clamp(4rem,8vw,6.5rem)] grid gap-5 border-t border-line pt-10 lg:grid-cols-12 lg:gap-10">
           <h3 className="text-h3 lg:col-span-4">{d.founders.network.title}</h3>
-          <p className="max-w-[56ch] leading-relaxed text-muted lg:col-span-7 lg:col-start-6">{d.founders.network.text}</p>
+          <p className="max-w-[60ch] text-[1.05rem] leading-relaxed text-muted lg:col-span-7 lg:col-start-6">{d.founders.network.text}</p>
         </div>
       </div>
     </section>
   )
 }
 
-/* Desktop: hovering a portrait widens it and slides its profile in beside the face. */
-function FounderColumns() {
+/* Desktop: three portraits; hovering one brings its profile into the panel beside them.
+   Only opacity and transforms change, and all profiles share one grid cell so the
+   section never changes height. */
+function FounderPanel() {
   const d = useDict()
-  const [active, setActive] = useState<number | null>(null)
+  const [active, setActive] = useState(0)
   return (
-    <div className="flex h-[clamp(560px,76vh,720px)] gap-3" onPointerLeave={(e) => e.pointerType === 'mouse' && setActive(null)}>
-      {d.founders.people.map((p, i) => {
-        const on = active === i
-        return (
-          <article
-            key={p.slug}
-            className="group relative min-w-0 overflow-hidden bg-ink-3 transition-[flex-grow] duration-[900ms] ease-[var(--ease-out-expo)]"
-            style={{ flexGrow: active === null ? 1 : on ? (p.career ? 2.5 : 1.7) : 0.75, flexBasis: 0 }}
-            onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
-            onFocusCapture={() => setActive(i)}
-            data-cursor={on ? undefined : d.founders.cursor}
-          >
-            <Portrait person={p} shift={on} className="absolute inset-0" />
-            {/* raking light on hover */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
-              style={{ background: 'linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.06) 45%, transparent 60%)' }}
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
-            <div className="absolute bottom-0 left-0 z-[1] flex flex-col gap-2 p-7" style={{ maxWidth: on ? '42%' : '100%' }}>
-              <h3 className="font-serif text-[clamp(1.45rem,0.9rem+1vw,1.9rem)] leading-tight">
-                <button type="button" aria-expanded={on} onClick={() => setActive(on ? null : i)} className="text-left">
-                  {p.name}
-                </button>
-              </h3>
-              <p className="label leading-relaxed text-bone/70">{p.role}</p>
-            </div>
-            <div
-              className="absolute inset-y-0 right-0 z-[1] w-[58%] border-l border-line bg-ink/[0.96] transition-transform duration-[900ms] ease-[var(--ease-out-expo)]"
-              style={{ transform: on ? 'translateX(0)' : 'translateX(101%)' }}
-              aria-hidden={!on}
-            >
-              <div
-                data-lenis-prevent
-                className="flex h-full flex-col overflow-y-auto p-8 transition-[opacity,translate] duration-700 ease-[var(--ease-out-expo)] [scrollbar-width:thin]"
-                style={{ opacity: on ? 1 : 0, translate: on ? '0 0' : '0 12px', transitionDelay: on ? '250ms' : '0ms' }}
+    <div className="grid grid-cols-12 gap-10">
+      <ul className="sticky top-[calc(var(--nav-h)+1.5rem)] col-span-7 grid grid-cols-3 gap-3 self-start">
+        {d.founders.people.map((p, i) => {
+          const on = active === i
+          return (
+            <li key={p.slug}>
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-controls="founder-profile"
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
+                onFocus={() => setActive(i)}
+                onClick={() => setActive(i)}
+                className="group block w-full text-left"
               >
-                <Bio person={p} className="my-auto" />
-              </div>
+                <span
+                  className={cn(
+                    'relative block aspect-[3/4] overflow-hidden rounded-[22px] bg-ink-3 transition-opacity duration-500',
+                    on ? 'opacity-100' : 'opacity-55 group-hover:opacity-80',
+                  )}
+                >
+                  <Portrait person={p} className={cn('absolute inset-0 transition-transform duration-[900ms] ease-[var(--ease-out-expo)]', on && 'scale-[1.03]')} />
+                </span>
+                <span className="mt-4 block font-serif text-[1.35rem] font-medium leading-tight">{p.name}</span>
+                <span className="mt-1 block text-[0.92rem] leading-snug text-muted">{p.role}</span>
+                <span
+                  aria-hidden
+                  className={cn(
+                    'mt-3 block h-px origin-left bg-fg transition-transform duration-700 ease-[var(--ease-out-expo)]',
+                    on ? 'scale-x-100' : 'scale-x-0',
+                  )}
+                />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <div id="founder-profile" aria-live="polite" className="col-span-5 grid">
+        {d.founders.people.map((p, i) => {
+          const on = active === i
+          return (
+            <div
+              key={p.slug}
+              aria-hidden={!on}
+              className="[grid-area:1/1] transition-[opacity,translate] duration-500 ease-[var(--ease-out-expo)]"
+              style={{ opacity: on ? 1 : 0, translate: on ? '0 0' : '0 10px', visibility: on ? 'visible' : 'hidden' }}
+            >
+              <p className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.01em]">{p.name}</p>
+              <p className="mt-1 text-muted">{p.role}</p>
+              <Bio person={p} className="mt-7 border-t border-line pt-7" />
             </div>
-          </article>
-        )
-      })}
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -198,26 +202,27 @@ function FounderStack() {
   const d = useDict()
   const [open, setOpen] = useState<Record<string, boolean>>({})
   return (
-    <ul className="grid gap-10 sm:grid-cols-2">
+    <ul className="grid gap-8 sm:grid-cols-2 sm:gap-x-6">
       {d.founders.people.map((p) => {
         const on = !!open[p.slug]
         return (
           <li key={p.slug}>
-            <div className="relative aspect-[4/4.4] overflow-hidden bg-ink-3">
-              <Portrait person={p} className="absolute inset-0" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
-              <div className="absolute bottom-0 left-0 flex flex-col gap-1.5 p-5">
-                <h3 className="font-serif text-[1.7rem] leading-tight">{p.name}</h3>
-                <p className="label text-bone/70">{p.role}</p>
+            <div className="flex items-center gap-5">
+              <div className="relative aspect-[3/4] w-[5.5rem] shrink-0 overflow-hidden rounded-[16px] bg-ink-3 sm:w-28">
+                <Portrait person={p} className="absolute inset-0" />
+              </div>
+              <div>
+                <h3 className="font-serif text-[1.55rem] font-medium leading-tight">{p.name}</h3>
+                <p className="mt-1 text-muted">{p.role}</p>
               </div>
             </div>
             <button
               type="button"
               aria-expanded={on}
               onClick={() => setOpen((o) => ({ ...o, [p.slug]: !o[p.slug] }))}
-              className="flex min-h-14 w-full items-center justify-between border-b border-line text-left"
+              className="mt-3 flex min-h-12 w-full items-center justify-between border-y border-line text-left font-medium"
             >
-              <span className="font-medium">{on ? d.founders.labels.close : d.founders.labels.open}</span>
+              {on ? d.founders.labels.close : d.founders.labels.open}
               <PlusIcon open={on} className="size-4" />
             </button>
             <AnimatePresence initial={false}>
@@ -226,7 +231,7 @@ function FounderStack() {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.5, ease: EXPO }}
+                  transition={{ duration: 0.45, ease: EXPO }}
                   className="overflow-hidden"
                 >
                   <Bio person={p} className="pt-6" />

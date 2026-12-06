@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useDict } from '../../lib/i18n'
 import { site } from '../../config'
 import { cn } from '../../lib/cn'
-import { BeamButton } from '../ui/BeamButton'
+import { CircleAlert } from 'lucide-react'
+import { Button } from '../ui/Button'
 
 type Values = { name: string; organisation: string; role: string; email: string; need: string; message: string }
 type Errors = Partial<Record<keyof Values, string>>
@@ -75,48 +76,30 @@ export function Contact() {
   )
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="theme-dark relative overflow-clip">
-      {/* Ways of working */}
-      <div id="collaboration" className="wrap pt-[clamp(5.5rem,10vw,9rem)]">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <h2 className="text-h2 tracking-[-0.02em] lg:col-span-5">{d.engage.title}</h2>
-          <ul className="grid border-t border-line sm:grid-cols-2 lg:col-span-7">
-            {d.engage.items.map((it, i) => (
-              <li
-                key={it.name}
-                className={cn('flex flex-col gap-2 border-b border-line py-6 sm:pr-6', i % 2 === 1 && 'sm:border-l sm:pl-6 sm:pr-0')}
-              >
-                <h3 className="font-serif text-[1.35rem] leading-tight">{it.name}</h3>
-                <p className="text-[0.97rem] leading-relaxed text-muted">{it.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
+    <section id="contact" aria-labelledby="contact-title" className="theme-light relative overflow-clip">
       {/* Contact */}
-      <div className="wrap pb-[clamp(5rem,9vw,8rem)] pt-[clamp(5rem,9vw,8rem)]">
+      <div className="wrap section-y">
         <div
-          className="relative grid gap-12 overflow-hidden border border-line px-5 py-10 sm:px-10 lg:grid-cols-12 lg:gap-10 lg:px-14 lg:py-16"
-          style={{ background: 'radial-gradient(70% 90% at 0% 0%, rgb(224 69 43 / 0.09), transparent 60%), var(--color-ink-2)' }}
+          className="theme-dark relative grid gap-12 overflow-hidden rounded-[32px] px-6 py-10 sm:px-10 lg:grid-cols-12 lg:gap-10 lg:px-14 lg:py-16"
+          style={{ background: 'radial-gradient(60% 80% at 0% 0%, rgb(236 235 230 / 0.06), transparent 65%), var(--color-ink)' }}
         >
           <div className="flex flex-col gap-8 lg:col-span-5">
-            <h2 id="contact-title" className="text-h2 tracking-[-0.02em]">
+            <h2 id="contact-title" className="text-h2 tracking-[-0.03em]">
               {c.title}
             </h2>
-            <p className="max-w-[44ch] text-[1.05rem] leading-relaxed text-muted">{c.lead}</p>
+            <p className="max-w-[44ch] text-lead text-muted">{c.lead}</p>
             <dl className="mt-auto grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6">
               <div>
                 <dt className="label text-muted">{c.details.place}</dt>
-                <dd className="mt-1.5">{c.details.placeValue}</dd>
+                <dd className="mt-1.5 font-medium">{c.details.placeValue}</dd>
               </div>
               <div>
                 <dt className="label text-muted">{c.details.delay}</dt>
-                <dd className="mt-1.5">{c.details.delayValue}</dd>
+                <dd className="mt-1.5 font-medium">{c.details.delayValue}</dd>
               </div>
               <div className="col-span-2">
                 <dt className="label text-muted">{c.details.languages}</dt>
-                <dd className="mt-1.5">{c.details.languagesValue}</dd>
+                <dd className="mt-1.5 font-medium">{c.details.languagesValue}</dd>
               </div>
             </dl>
           </div>
@@ -137,7 +120,7 @@ export function Contact() {
                     <label
                       key={n}
                       className={cn(
-                        'relative inline-flex min-h-11 items-center rounded-full border px-4 text-[0.9rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cachet',
+                        'relative inline-flex min-h-11 items-center rounded-full border px-4 text-[0.9rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bone',
                         on ? 'border-bone bg-bone text-ink' : 'border-line text-fg hover:border-bone/50',
                       )}
                     >
@@ -165,9 +148,9 @@ export function Contact() {
               <FieldError id={`${uid}-message-err`} msg={errors.message} />
             </div>
             <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-              <BeamButton type="submit" className="w-full sm:w-auto">
+              <Button type="submit" className="w-full sm:w-auto">
                 {c.submit}
-              </BeamButton>
+              </Button>
             </div>
             <AnimatePresence>
               {sent && (
@@ -201,9 +184,12 @@ function FieldError({ id, msg }: { id: string; msg?: string }) {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
-          className="overflow-hidden pt-2 text-[0.85rem] text-[#ff8a72]"
+          className="overflow-hidden"
         >
-          {msg}
+          <span className="flex items-center gap-2 pt-2 text-[0.9rem] font-medium text-fg">
+            <CircleAlert aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
+            {msg}
+          </span>
         </motion.p>
       )}
     </AnimatePresence>

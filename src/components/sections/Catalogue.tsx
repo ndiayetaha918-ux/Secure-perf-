@@ -1,246 +1,278 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { Info } from 'lucide-react'
 import { useDict } from '../../lib/i18n'
+import { useDesktop } from '../../lib/media'
 import { cn } from '../../lib/cn'
-import { PlusIcon } from '../ui/BeamButton'
-import type { Practice } from '../../content/types'
+import { fill, splitList } from '../../lib/text'
+import { PlusIcon } from '../ui/Button'
+import { SectionHead } from '../ui/SectionHead'
+import type { Practice, Service } from '../../content/types'
 
 const EXPO = [0.16, 1, 0.3, 1] as const
 
+
+/**
+ * The catalogue reads in three steps: a practice, one of its services,
+ * then what the client receives. Nothing is shown before it is asked for.
+ */
 export function Catalogue() {
   const d = useDict()
   const c = d.catalogue
+  const desktop = useDesktop()
   const [code, setCode] = useState(c.practices[0].code)
-  const tabs = useRef<(HTMLButtonElement | null)[]>([])
-  const strip = useRef<HTMLDivElement>(null)
+  const [svc, setSvc] = useState<string | null>(c.practices[0].services[0].code)
   const practice = c.practices.find((p) => p.code === code) ?? c.practices[0]
+
+  const choose = (p: Practice, openFirst = desktop) => {
+    setCode(p.code)
+    setSvc(openFirst ? p.services[0].code : null)
+  }
 
   // Métiers bands can open a practice directly.
   useEffect(() => {
     const on = (e: Event) => {
-      const next = (e as CustomEvent<string>).detail
-      if (c.practices.some((p) => p.code === next)) setCode(next)
+      const p = c.practices.find((x) => x.code === (e as CustomEvent<string>).detail)
+      if (p) choose(p, true)
     }
     window.addEventListener('sp:practice', on)
     return () => window.removeEventListener('sp:practice', on)
-  }, [c.practices])
-
-  // Keep the chosen chip in view on phones.
-  useEffect(() => {
-    const i = c.practices.findIndex((p) => p.code === code)
-    const el = tabs.current[i]
-    const s = strip.current
-    if (el && s && s.scrollWidth > s.clientWidth) {
-      s.scrollTo({ left: el.offsetLeft - 20, behavior: 'smooth' })
-    }
-  }, [code, c.practices])
-
-  const onKey = (e: KeyboardEvent, i: number) => {
-    const n = c.practices.length
-    let j = -1
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') j = (i + 1) % n
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') j = (i - 1 + n) % n
-    if (e.key === 'Home') j = 0
-    if (e.key === 'End') j = n - 1
-    if (j >= 0) {
-      e.preventDefault()
-      setCode(c.practices[j].code)
-      tabs.current[j]?.focus()
-    }
-  }
+  })
 
   return (
-    <section id="prestations" aria-labelledby="catalogue-title" className="theme-light relative">
-      <div className="wrap pb-[clamp(4rem,8vw,7rem)] pt-[clamp(5.5rem,10vw,9rem)]">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 id="catalogue-title" className="text-h2 tracking-[-0.02em] lg:col-span-6">
-            {c.title}
-          </h2>
-          <p className="max-w-[52ch] leading-relaxed text-muted lg:col-span-5 lg:col-start-8">{c.intro}</p>
-        </div>
+    <section id="prestations" aria-labelledby="catalogue-title" className="theme-light section-y relative">
+      <div className="wrap">
+        <SectionHead id="catalogue-title" title={c.title} intro={c.intro} />
 
-        <div className="mt-[clamp(2.5rem,5vw,4.5rem)] grid gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* practice list: a vertical tab list on desktop, a swipeable strip on phones */}
-          <div className="min-w-0 lg:col-span-4">
-            <div className="min-w-0 lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
-              <div
-                ref={strip}
-                role="tablist"
-                aria-label={c.labels.practices}
-                aria-orientation="vertical"
-                className="-mx-[var(--gutter)] flex snap-x snap-mandatory gap-2 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:p-0 lg:pb-0"
-              >
-                {c.practices.map((p, i) => {
-                  const on = p.code === code
-                  return (
+        <div className="mt-[clamp(3rem,6vw,5rem)] grid gap-10 lg:grid-cols-12 lg:gap-6">
+          {/* 1 · practice */}
+          <div className="lg:col-span-3">
+            <Step n={1} label={c.labels.steps[0]} />
+            <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-1 lg:gap-1">
+              {c.practices.map((p) => {
+                const on = p.code === code
+                return (
+                  <li key={p.code} className="min-w-0">
                     <button
-                      key={p.code}
-                      ref={(el) => {
-                        tabs.current[i] = el
-                      }}
-                      role="tab"
-                      id={`tab-${p.code}`}
-                      aria-selected={on}
-                      aria-controls="practice-panel"
-                      tabIndex={on ? 0 : -1}
-                      onClick={() => setCode(p.code)}
-                      onKeyDown={(e) => onKey(e, i)}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => choose(p)}
                       className={cn(
-                        'group relative flex shrink-0 snap-start items-center gap-3 rounded-full border px-4 py-2.5 text-left transition-colors lg:rounded-none lg:border-0 lg:border-t lg:px-0 lg:py-4',
-                        on ? 'border-ink bg-ink text-bone lg:bg-transparent lg:text-fg' : 'border-line text-muted hover:text-fg',
-                        'lg:border-line',
+                        'flex h-full w-full flex-col gap-1 rounded-2xl border px-4 py-3.5 text-left transition-colors duration-300',
+                        on ? 'border-ink bg-ink text-bone' : 'border-line hover:border-fg/40 lg:border-transparent lg:hover:border-transparent lg:hover:bg-fg/[0.05]',
                       )}
                     >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'hidden size-[7px] shrink-0 bg-cachet transition-[scale] duration-500 ease-[var(--ease-out-expo)] lg:block',
-                          on ? 'scale-100' : 'scale-0',
-                        )}
-                      />
-                      <span className="w-7 shrink-0 text-[0.78rem] font-semibold tabular tracking-[0.06em] lg:w-8">{p.code}</span>
-                      <span className="whitespace-nowrap text-[0.95rem] lg:whitespace-normal lg:font-serif lg:text-[1.35rem] lg:leading-tight">
-                        {p.name}
+                      <span className="flex items-baseline gap-2.5">
+                        <span className={cn('text-[0.78rem] font-semibold tabular tracking-[0.06em]', on ? 'text-bone/70' : 'text-muted')}>{p.code}</span>
+                        <span className="font-serif text-[1.08rem] font-medium leading-tight lg:text-[1.2rem]">{p.name}</span>
+                      </span>
+                      <span className={cn('hidden pl-[calc(0.78rem*2.4)] text-[0.85rem] lg:block', on ? 'text-bone/65' : 'text-muted')}>
+                        {fill(c.labels.count, { n: p.services.length })}
                       </span>
                     </button>
-                  )
-                })}
-              </div>
-              <p className="mt-8 hidden border-t border-line pt-5 text-[0.95rem] text-muted lg:block">{c.quote}</p>
-            </div>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
 
-          <div
-            id="practice-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${practice.code}`}
-            className="min-h-[24rem] min-w-0 lg:col-span-8"
-          >
+          {/* 2 · service (and, on phones, 3 · detail inside it) */}
+          <div className="min-w-0 lg:col-span-4">
+            <Step n={2} label={c.labels.steps[1]} />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${d.lang}-${practice.code}`}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.35, ease: EXPO }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.3, ease: EXPO }}
               >
-                <PracticePanel practice={practice} />
+                <p className="mb-5 max-w-[42ch] text-[1.02rem] leading-relaxed text-muted">{practice.summary}</p>
+                <ul className="border-t border-line lg:border-0">
+                  {practice.services.map((s) => {
+                    const on = svc === s.code
+                    return (
+                      <li key={s.code} className="border-b border-line lg:border-0">
+                        <button
+                          type="button"
+                          aria-expanded={desktop ? undefined : on}
+                          aria-pressed={desktop ? on : undefined}
+                          aria-controls={desktop ? 'service-detail' : `svc-${s.code}`}
+                          onClick={() => setSvc(on && !desktop ? null : s.code)}
+                          className={cn(
+                            'grid w-full grid-cols-[2.6rem_1fr_auto] items-baseline gap-x-3 gap-y-1 py-4 text-left transition-colors duration-300 lg:rounded-xl lg:px-4 lg:py-3.5',
+                            desktop && (on ? 'bg-fg/[0.07]' : 'hover:bg-fg/[0.04]'),
+                          )}
+                        >
+                          <span className="text-[0.8rem] font-semibold tabular tracking-[0.04em] text-muted">{s.code}</span>
+                          <span className="text-[1.02rem] font-medium leading-snug">{s.title}</span>
+                          {desktop ? (
+                            <span
+                              aria-hidden
+                              className={cn('size-1.5 self-center rounded-full bg-fg transition-opacity duration-300', on ? 'opacity-100' : 'opacity-0')}
+                            />
+                          ) : (
+                            <PlusIcon open={on} className="size-4 self-center" />
+                          )}
+                          <span className="col-start-2 text-[0.88rem] text-muted">{s.duration}</span>
+                        </button>
+                        {!desktop && (
+                          <AnimatePresence initial={false}>
+                            {on && (
+                              <motion.div
+                                id={`svc-${s.code}`}
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.42, ease: EXPO }}
+                                className="overflow-hidden"
+                              >
+                                <div className="pb-6">
+                                  <Detail service={s} />
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+                {practice.note && (
+                  <p className="mt-6 flex max-w-[48ch] gap-3 text-[0.92rem] leading-relaxed text-muted">
+                    <Info aria-hidden className="mt-[0.2em] size-4 shrink-0" strokeWidth={1.6} />
+                    {practice.note}
+                  </p>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {/* 3 · detail (desktop) */}
+          {desktop && (
+            <div className="lg:col-span-5">
+              <Step n={3} label={c.labels.steps[2]} />
+              <div className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
+                <AnimatePresence mode="wait" initial={false}>
+                  {(() => {
+                    const s = practice.services.find((x) => x.code === svc) ?? practice.services[0]
+                    return (
+                      <motion.div
+                        key={`${d.lang}-${s.code}`}
+                        id="service-detail"
+                        aria-live="polite"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.32, ease: EXPO }}
+                      >
+                        <Detail service={s} card />
+                      </motion.div>
+                    )
+                  })()}
+                </AnimatePresence>
+              </div>
+            </div>
+          )}
         </div>
-
-        <p className="mt-10 border-t border-line pt-5 text-[0.95rem] text-muted lg:hidden">{c.quote}</p>
-
-        <Packs />
       </div>
     </section>
   )
 }
 
-function PracticePanel({ practice }: { practice: Practice }) {
-  const d = useDict()
-  const c = d.catalogue
-  const [open, setOpen] = useState<string | null>(null)
+function Step({ n, label }: { n: number; label: string }) {
   return (
-    <div>
-      <p className="max-w-[40ch] font-serif text-[clamp(1.3rem,1.05rem+0.9vw,1.75rem)] leading-snug">{practice.summary}</p>
-      <ul className="mt-8 border-b border-line">
-        {practice.services.map((s) => {
-          const on = open === s.code
-          return (
-            <li key={s.code} className="border-t border-line">
-              <button
-                type="button"
-                aria-expanded={on}
-                aria-controls={`svc-${s.code}`}
-                onClick={() => setOpen(on ? null : s.code)}
-                className="group grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-x-4 gap-y-1 py-5 text-left sm:grid-cols-[3.5rem_1fr_9rem_auto]"
-              >
-                <span className="text-[0.85rem] font-semibold tabular text-[color:var(--accent)]">{s.code}</span>
-                <span className="text-[1.05rem] leading-snug transition-colors group-hover:text-[color:var(--accent)] sm:text-[1.12rem]">
-                  {s.title}
-                </span>
-                <span className="col-start-2 text-[0.88rem] text-muted sm:col-start-3 sm:row-start-1 sm:text-right">{s.duration}</span>
-                <PlusIcon open={on} className="col-start-3 row-start-1 size-4 self-center sm:col-start-4" />
-              </button>
-              <AnimatePresence initial={false}>
-                {on && (
-                  <motion.div
-                    id={`svc-${s.code}`}
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.45, ease: EXPO }}
-                    className="overflow-hidden"
-                  >
-                    <dl className="grid gap-5 pb-7 pl-[4rem] sm:grid-cols-[1fr_1.6fr] sm:pl-[4.5rem]">
-                      <div>
-                        <dt className="label text-muted">{c.labels.audience}</dt>
-                        <dd className="mt-2 leading-relaxed">{s.audience}</dd>
-                      </div>
-                      <div>
-                        <dt className="label text-muted">{c.labels.deliverables}</dt>
-                        <dd className="mt-2 leading-relaxed">{s.deliverables}</dd>
-                      </div>
-                    </dl>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </li>
-          )
-        })}
-      </ul>
-      {practice.note && <p className="mt-6 max-w-[54ch] text-[0.95rem] leading-relaxed text-muted">{practice.note}</p>}
-      {practice.code === 'RC' && <Modules />}
-    </div>
+    <p className="mb-5 flex items-center gap-3 text-[0.95rem] font-semibold">
+      <span aria-hidden className="grid size-7 place-items-center rounded-full border border-fg/30 text-[0.78rem] tabular">
+        {n}
+      </span>
+      {label}
+    </p>
   )
 }
 
-function Modules() {
+/** What the client receives: duration, audience, deliverables (and the modules for training sessions). */
+function Detail({ service: s, card = false }: { service: Service; card?: boolean }) {
   const { catalogue: c } = useDict()
+  const [modules, setModules] = useState(false)
   return (
-    <div className="mt-14">
-      <h3 className="text-h3">{c.modulesTitle}</h3>
-      <p className="mt-3 max-w-[56ch] text-[0.95rem] leading-relaxed text-muted">{c.modulesNote}</p>
-      <ol className="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-8">
-        {c.modules.map((m, i) => (
-          <li key={m.title} className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-line py-4">
-            <span className="pt-0.5 text-[0.85rem] font-semibold tabular text-[color:var(--accent)]">{i + 1}</span>
-            <div>
-              <p className="leading-snug">{m.title}</p>
-              <p className="mt-1 text-[0.85rem] text-muted">
-                {m.duration} · {m.audience}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
-function Packs() {
-  const { catalogue: c } = useDict()
-  return (
-    <div className="mt-[clamp(4rem,8vw,6.5rem)]">
-      <h3 className="text-h3">{c.packsTitle}</h3>
-      <ul className="mt-8 grid border-t border-line md:grid-cols-2 lg:grid-cols-4">
-        {c.packs.map((p) => (
-          <li
-            key={p.name}
-            className="group relative flex flex-col gap-3 border-b border-line py-6 md:px-5 md:max-lg:[&:nth-child(odd)]:pl-0 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0"
+    <div className={cn(card && 'theme-dark rounded-[26px] p-8 xl:p-10')}>
+      {card && (
+        <>
+          <p className="text-[0.82rem] font-semibold tabular tracking-[0.06em] text-muted">{s.code}</p>
+          <h3 className="mt-3 font-serif text-[clamp(1.5rem,1.2rem+0.8vw,2rem)] font-medium leading-tight tracking-[-0.01em]">{s.title}</h3>
+        </>
+      )}
+      <dl className={cn('grid gap-6', card && 'mt-8 border-t border-line pt-7')}>
+        <div className="grid grid-cols-[7.5rem_1fr] items-baseline gap-4">
+          <dt className="label text-muted">{c.labels.duration}</dt>
+          <dd className="text-[1.15rem] font-medium">{s.duration}</dd>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[7.5rem_1fr] sm:items-baseline sm:gap-4">
+          <dt className="label text-muted">{c.labels.audience}</dt>
+          <dd>
+            <ul className="flex flex-wrap gap-1.5">
+              {splitList(s.audience).map((a) => (
+                <li key={a} className="rounded-full border border-line px-3 py-1 text-[0.88rem] leading-snug">
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[7.5rem_1fr] sm:gap-4">
+          <dt className="label pt-1 text-muted">{c.labels.deliverables}</dt>
+          <dd>
+            <ul className="flex flex-col">
+              {splitList(s.deliverables).map((x) => (
+                <li key={x} className="flex gap-3 border-b border-line py-2.5 text-[1rem] leading-snug first:pt-0 last:border-0">
+                  <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 bg-fg/70" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      {s.code === 'RC2' && (
+        <div className="mt-7 border-t border-line pt-5">
+          <button
+            type="button"
+            aria-expanded={modules}
+            onClick={() => setModules((m) => !m)}
+            className="flex min-h-11 w-full items-center justify-between gap-4 text-left font-medium"
           >
-            <span
-              aria-hidden
-              className="absolute left-0 right-0 top-[-1px] h-[2px] origin-left scale-x-0 bg-cachet transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-x-100"
-            />
-            <span className="font-serif text-[1.3rem] leading-tight">{p.name}</span>
-            <span className="text-[0.95rem] leading-relaxed text-muted">{p.content}</span>
-            <span className="mt-auto pt-2 text-[0.85rem] font-medium tabular">{p.duration}</span>
-          </li>
-        ))}
-      </ul>
+            {c.labels.modules}
+            <PlusIcon open={modules} className="size-4" />
+          </button>
+          <AnimatePresence initial={false}>
+            {modules && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.42, ease: EXPO }}
+                className="overflow-hidden"
+              >
+                <p className="pt-2 text-[0.92rem] leading-relaxed text-muted">{c.modulesNote}</p>
+                <ol className="mt-3 flex flex-col">
+                  {c.modules.map((m, i) => (
+                    <li key={m.title} className="grid grid-cols-[1.8rem_1fr] gap-x-2 border-b border-line py-2.5 last:border-0">
+                      <span className="pt-0.5 text-[0.8rem] font-semibold tabular text-muted">{i + 1}</span>
+                      <span>
+                        <span className="block text-[0.97rem] leading-snug">{m.title}</span>
+                        <span className="mt-0.5 block text-[0.84rem] text-muted">
+                          {m.duration} · {m.audience}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }

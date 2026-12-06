@@ -5,48 +5,56 @@ import { useDict } from '../../lib/i18n'
 import { scrollToId, ScrollTrigger } from '../../lib/scroll'
 import { prefersReducedMotion } from '../../lib/media'
 import { LogoMark, type LogoMarkHandle } from '../logo/LogoMark'
-import { ArrowIcon, BeamButton } from '../ui/BeamButton'
+import { Button } from '../ui/Button'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+/** Marks the intro as finished: the navigation is allowed to appear. */
+function introDone() {
+  document.documentElement.dataset.intro = 'done'
+}
+
+/**
+ * The opening, in one order: the mark assembles alone in the middle of the
+ * screen, then settles above the title while the title rises, then the
+ * sentence and the actions, then the navigation.
+ */
 export function Hero() {
   const d = useDict()
   const root = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const mark = useRef<LogoMarkHandle>(null)
-  const axis = useRef<HTMLDivElement>(null)
-  const spot = useRef<HTMLDivElement>(null)
   const locked = useRef(false)
-
-  const lightAxis = () => {
-    const el = axis.current
-    if (!el) return
-    el.classList.remove('is-lit')
-    void el.offsetWidth
-    el.classList.add('is-lit')
-  }
 
   useGSAP(
     () => {
       const reduced = prefersReducedMotion()
       const words = gsap.utils.toArray<HTMLElement>('[data-word]')
       const rise = gsap.utils.toArray<HTMLElement>('[data-rise]')
-      const rules = gsap.utils.toArray<HTMLElement>('[data-rule]')
 
-      mark.current?.play({
-        delay: 0.15,
-        onLock: () => {
+      // Arriving mid-page (reload, anchor): no ceremony.
+      const skip = reduced || window.scrollY > window.innerHeight * 0.5
+      if (skip) {
+        mark.current?.play()
+        locked.current = true
+        introDone()
+      } else {
+        // Centre the mark on the screen while it assembles.
+        const r = stage.current!.getBoundingClientRect()
+        const offset = window.innerHeight / 2 - (r.top + r.height / 2)
+        gsap.set(stage.current, { y: offset, scale: 1.18 })
+        gsap.set(words, { yPercent: 110 })
+        gsap.set(rise, { autoAlpha: 0, y: 16 })
+
+        const reveal = () => {
           locked.current = true
-          lightAxis()
-        },
-      })
-      if (!reduced) {
-        gsap.set(words, { yPercent: 108 })
-        gsap.set(rise, { autoAlpha: 0, y: 18 })
-        gsap.set(rules, { scaleX: 0, transformOrigin: '0% 50%' })
-        const tl = gsap.timeline({ delay: 1.05 })
-        tl.to(words, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 })
-          .to(rise, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 0.25)
-          .to(rules, { scaleX: 1, duration: 1.2, ease: 'expo.inOut' }, 0.2)
+          const tl = gsap.timeline()
+          tl.to(stage.current, { y: 0, scale: 1, duration: 1.15, ease: 'expo.inOut' }, 0.15)
+            .to(words, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.04 }, 0.85)
+            .to(rise, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.09 }, 1.2)
+            .call(introDone, [], 1.5)
+        }
+        mark.current?.play({ delay: 0.2, onLock: reveal })
       }
 
       // The two branches part a little as the hero leaves the screen.
@@ -59,78 +67,47 @@ export function Hero() {
         },
       })
 
-      // Desktop: the mark leans toward the pointer; a soft light follows it.
+      // Desktop: the mark leans slightly toward the pointer.
       const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       if (fine && !reduced && root.current) {
         const p = { x: 0, y: 0 }
-        const qx = gsap.quickTo(p, 'x', { duration: 0.9, ease: 'power3', onUpdate: () => locked.current && mark.current?.setPointer(p.x, p.y) })
-        const qy = gsap.quickTo(p, 'y', { duration: 0.9, ease: 'power3' })
-        const sx = gsap.quickTo(spot.current, 'x', { duration: 1.2, ease: 'power3' })
-        const sy = gsap.quickTo(spot.current, 'y', { duration: 1.2, ease: 'power3' })
+        const qx = gsap.quickTo(p, 'x', { duration: 1, ease: 'power3', onUpdate: () => locked.current && mark.current?.setPointer(p.x, p.y) })
+        const qy = gsap.quickTo(p, 'y', { duration: 1, ease: 'power3' })
+        const el = root.current
         const onMove = (e: PointerEvent) => {
-          const r = root.current!.getBoundingClientRect()
+          const r = el.getBoundingClientRect()
           qx((e.clientX / r.width - 0.5) * 2)
           qy((e.clientY / r.height - 0.5) * 2)
-          sx(e.clientX - r.left)
-          sy(e.clientY - r.top)
         }
-        root.current.addEventListener('pointermove', onMove)
-        return () => root.current?.removeEventListener('pointermove', onMove)
+        el.addEventListener('pointermove', onMove)
+        return () => el.removeEventListener('pointermove', onMove)
       }
     },
     { scope: root },
   )
-
-  const replay = () => {
-    locked.current = false
-    mark.current?.setSpread(0)
-    mark.current?.play({
-      onLock: () => {
-        locked.current = true
-        lightAxis()
-      },
-    })
-  }
 
   return (
     <section
       id="top"
       ref={root}
       aria-labelledby="hero-title"
-      className="theme-dark relative isolate flex min-h-dvh flex-col overflow-clip pt-[var(--nav-h)]"
+      className="theme-dark relative isolate flex min-h-dvh flex-col overflow-clip pt-[var(--nav-h)] pb-[calc(var(--dock-h)+24px)] lg:pb-[var(--nav-h)]"
     >
-      {/* soft light that follows the pointer (transform only) */}
-      <div
-        ref={spot}
-        aria-hidden
-        className="pointer-events-none absolute left-0 top-0 -z-10 hidden size-[1100px] -translate-x-1/2 -translate-y-1/2 rounded-full [@media(hover:hover)]:block"
-        style={{ background: 'radial-gradient(closest-side, rgb(236 235 230 / 0.055), transparent)' }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3"
-        style={{ background: 'radial-gradient(60% 70% at 50% 100%, rgb(224 69 43 / 0.07), transparent 70%)' }}
-      />
+      <div className="wrap flex flex-1 flex-col items-center justify-center text-center">
+        <div ref={stage} className="mb-[clamp(2rem,5vh,3.5rem)] will-change-transform">
+          <LogoMark
+            ref={mark}
+            metal
+            trace
+            waitForPlay
+            className="w-[clamp(104px,12vw,184px)] [@media(max-height:720px)]:w-[clamp(96px,10vw,140px)]"
+          />
+        </div>
 
-      <div className="relative flex flex-1 items-center justify-center py-6 lg:py-4">
-        <div ref={axis} aria-hidden className="light-line absolute inset-x-0 top-1/2 -z-10" />
-        <button
-          type="button"
-          onClick={replay}
-          aria-label={d.hero.replay}
-          title={d.hero.replay}
-          className="relative rounded-[40%] p-4 text-bone"
-          data-cursor={d.hero.replayCursor}
-        >
-          <LogoMark ref={mark} metal trace waitForPlay className="w-[clamp(150px,19vw,290px)] [@media(max-height:760px)]:w-[clamp(130px,15vw,220px)]" />
-        </button>
-      </div>
-
-      <div className="wrap grid gap-7 pb-8 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-12">
-        <h1 id="hero-title" className="text-display tracking-[-0.025em] lg:col-span-7">
+        <h1 id="hero-title" className="text-display max-w-[17ch] tracking-[-0.03em]">
           {d.hero.h1.split(' ').map((w, i) => (
             <Fragment key={`${d.lang}-${i}`}>
-              <span className="-mb-[0.08em] inline-block overflow-hidden pb-[0.08em] align-top">
+              <span className="-mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-top">
                 <span data-word className="inline-block">
                   {w}
                 </span>
@@ -138,39 +115,30 @@ export function Hero() {
             </Fragment>
           ))}
         </h1>
-        <div className="flex flex-col gap-7 lg:col-span-5 lg:col-start-8 lg:pl-6">
-          <p data-rise className="max-w-[46ch] text-[1.02rem] leading-relaxed text-muted lg:text-[1.05rem]">
-            {d.hero.lead}
-          </p>
-          <div data-rise className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
-            <BeamButton className="w-full sm:w-auto" onClick={() => scrollToId('contact')}>
-              {d.nav.cta}
-            </BeamButton>
-            <a
-              href="#metiers"
-              onClick={(e) => {
-                e.preventDefault()
-                scrollToId('metiers')
-              }}
-              className="ghost-btn justify-center sm:justify-start"
-            >
-              <span className="link-draw">{d.hero.ctaSecondary}</span>
-              <ArrowIcon dir="down" className="arrow size-4" />
-            </a>
-          </div>
-        </div>
-      </div>
 
-      <div className="wrap pb-[calc(var(--dock-h)+28px)] lg:pb-8">
-        <div data-rule className="h-px bg-line" />
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 pt-5 lg:grid-cols-4">
-          {d.hero.facts.map((f) => (
-            <div key={f.label} data-rise className="flex flex-col gap-1.5">
-              <dt className="label text-muted">{f.label}</dt>
-              <dd className="text-[0.95rem] leading-snug">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <p data-rise className="mt-[clamp(1.25rem,3.2vh,2.25rem)] max-w-[60ch] text-lead text-muted max-sm:text-[1.03rem]">
+          {d.hero.lead}
+        </p>
+
+        <div data-rise className="mt-[clamp(1.75rem,4vh,2.75rem)] flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-5">
+          <Button className="w-full sm:w-auto" onClick={() => scrollToId('contact')}>
+            {d.nav.cta}
+          </Button>
+          {/* on phones the dock already leads on; the second call would sit under it */}
+          <Button
+            as="a"
+            className="max-sm:hidden"
+            variant="text"
+            arrow="down"
+            href="#metiers"
+            onClick={(e) => {
+              e.preventDefault()
+              scrollToId('metiers')
+            }}
+          >
+            {d.hero.ctaSecondary}
+          </Button>
+        </div>
       </div>
     </section>
   )

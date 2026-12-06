@@ -14,6 +14,7 @@ export const en: Dict = {
       { id: 'cabinet', label: 'The firm' },
       { id: 'metiers', label: 'Practices' },
       { id: 'prestations', label: 'Services' },
+      { id: 'offres', label: 'Offers' },
       { id: 'methode', label: 'Method' },
       { id: 'fondateurs', label: 'Founders' },
       { id: 'contact', label: 'Contact' },
@@ -31,15 +32,7 @@ export const en: Dict = {
     lead:
       'An independent firm founded in Dakar. We work with governments, security services, international organisations, companies and local authorities that design, assess or reform their security systems.',
     ctaSecondary: 'See the three practices',
-    facts: [
-      { label: 'Based in', value: 'Dakar, Senegal' },
-      { label: 'Working languages', value: 'French, English, Portuguese' },
-      { label: 'First meeting', value: 'Confidential, no commitment' },
-      { label: 'Reply', value: 'Within 72 working hours' },
-    ],
     tagline: 'Securing performance',
-    replay: 'Replay the logo animation',
-    replayCursor: 'Replay',
   },
   cabinet: {
     statement: 'Effective security is neither a pile of resources nor a communications exercise.',
@@ -66,7 +59,6 @@ export const en: Dict = {
     title: 'Three practices',
     intro:
       'From strategic advice to field training and evaluation: every assignment leaves the client with lasting tools and skills.',
-    cursor: 'Open',
     servicesLabel: 'Related services',
     toggleOpen: 'Show details',
     toggleClose: 'Hide details',
@@ -122,13 +114,15 @@ export const en: Dict = {
     title: 'Catalogue of services',
     intro:
       'Five practice areas and one cross-cutting research line. Every service is tailored after a scoping note; durations depend on the size of the institution, access to data and the number of sites.',
-    quote: 'Fees quoted on request, after a scoping discussion.',
     labels: {
       audience: 'For',
       duration: 'Duration',
       deliverables: 'Typical deliverables',
       practices: 'Practice areas',
-      open: 'See deliverables',
+      steps: ['Choose a practice area', 'Choose a service', 'What you receive'],
+      count: '{n} services',
+      back: 'All practice areas',
+      modules: 'See the twelve modules',
     },
     practices: [
       {
@@ -218,12 +212,25 @@ export const en: Dict = {
       { title: 'Reintegration, violence prevention and post-conflict transitions', duration: '3 days', audience: 'Programmes, ministries, NGOs' },
       { title: 'Leadership and command', duration: '3 days', audience: 'Senior officers, executives' },
     ],
-    packsTitle: 'Packaged offers',
+  },
+  offers: {
+    title: 'Offers and engagement models',
+    intro: 'Four packaged offers that combine several services from the catalogue, and four ways of working together.',
+    note: 'Fees quoted on request after a scoping discussion, valid for 60 days.',
+    kinds: { pack: 'Packaged offer', formule: 'Engagement model' },
+    duration: 'Duration',
+    controls: { region: 'Offers and engagement models', prev: 'Previous offer', next: 'Next offer', slide: '{i} of {n}', goTo: 'Show' },
     packs: [
       { name: 'Corporate security governance diagnosis', content: 'Risk mapping (AV2), review of arrangements and responsibilities (AV3), feedback to management, 12-month action plan.', duration: '10 expert days' },
       { name: 'Crisis management pack', content: 'Crisis plan (SR1), crisis cell training (module 1), simulation exercise, lessons learned.', duration: '8 to 10 weeks' },
       { name: 'Integrity and fraud prevention pack', content: 'Assessment (AV4), training module (module 6), prevention plan.', duration: '6 to 8 weeks' },
       { name: 'Academy pack', content: 'Training design (RC1), training of trainers, first pilot sessions, evaluation.', duration: '4 to 6 months' },
+    ],
+    formules: [
+      { name: 'Fixed-price assignment', text: 'For well-defined services: audit, study, policy, training.' },
+      { name: 'Time and materials', text: 'At a daily rate, for technical assistance and long-term support.' },
+      { name: 'Framework agreement', text: 'For clients who want expertise they can call on when needed.' },
+      { name: 'Tenders', text: 'Responses to calls from donors and international organisations, alone or in a consortium.' },
     ],
   },
   clients: {
@@ -258,7 +265,6 @@ export const en: Dict = {
   founders: {
     title: 'Three founding partners',
     intro: 'SECURE PERF was founded in Dakar by three equal partners.',
-    cursor: 'Profile',
     labels: {
       career: 'Career',
       expertise: 'Areas of expertise',
@@ -317,15 +323,6 @@ export const en: Dict = {
       'Technical penetration testing',
     ],
     notNote: 'Nor any assignment contrary to human rights or the law.',
-  },
-  engage: {
-    title: 'Ways of working together',
-    items: [
-      { name: 'Fixed-price assignment', text: 'For well-defined services: audit, study, policy, training.' },
-      { name: 'Time and materials', text: 'At a daily rate, for technical assistance and long-term support.' },
-      { name: 'Framework agreement', text: 'For clients who want expertise they can call on when needed.' },
-      { name: 'Tenders', text: 'Responses to calls from donors and international organisations, alone or in a consortium.' },
-    ],
   },
   contact: {
     title: 'A first, confidential conversation',
