@@ -1,0 +1,10 @@
+node_modules
+dist
+preview
+*.log
+.DS_Store
+.taste-skill
+shots
+# Design skills are reinstalled with scripts/install-design-skills.sh (third-party, heavy)
+.claude/skills/
+.claude/settings.local.json
