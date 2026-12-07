@@ -38,7 +38,7 @@ function Portrait({
         alt={person.name}
         loading="lazy"
         className={cn(
-          'size-full object-cover object-[50%_30%] grayscale contrast-[1.05]',
+          'size-full object-cover object-[50%_30%]',
           tight && 'origin-[50%_16%] scale-[1.5]',
           className,
         )}
