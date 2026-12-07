@@ -17,17 +17,26 @@ Le dossier `dist/` est un site statique (chemins relatifs) : il se dépose tel q
 
 ## Ce que le site contient
 
+L'ordre des sections suit un argumentaire en quatre temps, aligné sur la façon dont un visiteur décide :
+
+1. **Accroche et identification (pathos)** : la promesse, puis « c'est pour vous » (Interlocuteurs), pour que le visiteur se reconnaisse dès le premier défilement.
+2. **Ce que fait le cabinet, en bref (logos)** : les trois métiers, moment visuel fort placé tôt pour donner envie de continuer.
+3. **Pourquoi lui faire confiance (ethos)** : mission, vision et valeurs, puis les engagements qui les prouvent (y compris ce que le cabinet refuse), puis les fondateurs.
+4. **Comment travailler ensemble (logos détaillé, puis action)** : la méthode, le catalogue de référence, les offres packagées qui l'assemblent, et le contact.
+
+Les sections alternent sombre et clair, ce qui marque chaque changement de sujet. Le menu, le dock mobile et le pied de page suivent ce même ordre.
+
 | Section | Contenu |
 | --- | --- |
 | Accueil | Animation d'ouverture du logo, jouée seule au centre de l'écran (les deux branches arrivent des côtés opposés, se croisent, tournent l'une autour de l'autre et se verrouillent) ; le titre, le texte et la navigation n'apparaissent qu'ensuite. |
-| Le cabinet | Conviction ; mission et vision en deux cartes, chacune avec son objet métallique ; cinq valeurs en grandes lignes. |
+| Interlocuteurs | Quatre cartes, chacune avec son icône, distribuées au défilement (`src/components/ui/card-deal.tsx`, GSAP) : le texte reste neutre ; une fois chaque carte posée, un fin liseré et une ombre portée aurore très légers apparaissent autour d'elle ; une lumière aurore suit le pointeur derrière la grille. |
 | Métiers | Trois bandes (Conseil, Formation, Recherche et évaluation) qui se déploient au survol sur ordinateur et au défilement sur téléphone, chacune avec son objet 3D métallique : poignée de main pour le Conseil (dessin Phosphor Icons, licence MIT, extrudé en chrome), strates pour la Formation, loupe pour la Recherche. |
+| Le cabinet | Conviction ; mission et vision en deux cartes, chacune avec son objet métallique ; cinq valeurs en grandes lignes. |
+| Engagements | Cinq engagements numérotés et, à côté, ce que le cabinet ne fait pas. |
+| Fondateurs | Trois colonnes de portraits : au survol, une colonne s'élargit et son parcours glisse à côté du visage. Les colonnes ne bougent que par `transform` et `clip-path` (aucun recalcul de mise en page pendant l'animation). Sur téléphone, « Voir le parcours » déplie le profil sous le portrait. |
+| Méthode | Quatre étapes de mission, standards de livrables. |
 | Prestations | Catalogue guidé en trois temps : choisir une pratique, puis une prestation, puis lire ce qu'elle produit (durée, public, livrables ; les douze modules pour RC2). |
 | Offres | Carrousel en anneau 3D : les quatre offres packagées et les quatre formules d'engagement du document. Flèches, clavier, glisser, clic sur une carte latérale ; défilement automatique quand il est visible, suspendu pendant toute interaction. |
-| Interlocuteurs | Quatre cartes, chacune avec son icône, distribuées au défilement (`src/components/ui/card-deal.tsx`, GSAP) : le texte reste neutre ; une fois chaque carte posée, un fin liseré et une ombre portée aurore très légers apparaissent autour d'elle ; une lumière aurore suit le pointeur derrière la grille. |
-| Méthode | Quatre étapes de mission, standards de livrables. |
-| Fondateurs | Trois colonnes de portraits : au survol, une colonne s'élargit et son parcours glisse à côté du visage. Les colonnes ne bougent que par `transform` et `clip-path` (aucun recalcul de mise en page pendant l'animation). Sur téléphone, « Voir le parcours » déplie le profil sous le portrait. |
-| Engagements | Cinq engagements numérotés et, à côté, ce que le cabinet ne fait pas. |
 | Contact | Formulaire (il ouvre la messagerie du visiteur, aucun serveur requis). |
 
 Les budgets indicatifs du catalogue ne sont pas publiés : le document précise qu'ils restent à valider avant publication.

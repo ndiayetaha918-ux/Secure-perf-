@@ -90,15 +90,20 @@ export function App({ initialLang }: { initialLang: Lang }) {
       </a>
       <Nav onSwitchLang={switchLang} />
       <main id="main">
+        {/* Pathos: the promise, then "this is for you" */}
         <Hero />
-        <Cabinet />
+        <Clients />
+        {/* Logos, in brief: what the firm does */}
         <Metiers />
+        {/* Ethos: why it can be trusted (purpose, conduct, people) */}
+        <Cabinet />
+        <Commitments />
+        <Founders />
+        {/* Logos, in detail: how it works, what it offers, how to engage */}
+        <Method />
         <Catalogue />
         <Offers />
-        <Clients />
-        <Method />
-        <Founders />
-        <Commitments />
+        {/* Action */}
         <Contact />
       </main>
       <Footer onSwitchLang={switchLang} />

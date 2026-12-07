@@ -16,7 +16,7 @@ const EXPO = [0.16, 1, 0.3, 1] as const
  */
 export function MobileDock({ onSwitchLang }: { onSwitchLang: () => void }) {
   const d = useDict()
-  const ids = ['top', 'cabinet', 'metiers', 'prestations', 'offres', 'interlocuteurs', 'methode', 'fondateurs', 'engagements', 'contact']
+  const ids = ['top', 'interlocuteurs', 'metiers', 'cabinet', 'engagements', 'fondateurs', 'methode', 'prestations', 'offres', 'contact']
   const active = useActiveSection(ids)
   const [open, setOpen] = useState(false)
   const mark = useRef<LogoMarkHandle>(null)

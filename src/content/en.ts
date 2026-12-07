@@ -11,12 +11,12 @@ export const en: Dict = {
   },
   nav: {
     items: [
-      { id: 'cabinet', label: 'The firm' },
       { id: 'metiers', label: 'Practices' },
+      { id: 'cabinet', label: 'The firm' },
+      { id: 'fondateurs', label: 'Founders' },
+      { id: 'methode', label: 'Method' },
       { id: 'prestations', label: 'Services' },
       { id: 'offres', label: 'Offers' },
-      { id: 'methode', label: 'Method' },
-      { id: 'fondateurs', label: 'Founders' },
       { id: 'contact', label: 'Contact' },
     ],
     homeLabel: 'Home',
