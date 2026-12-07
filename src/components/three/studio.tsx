@@ -32,6 +32,35 @@ export function chrome(roughness = 0.14) {
 }
 
 /**
+ * Satin silver for the plates inside a rim: it reflects the studio only faintly and
+ * carries a little neutral light of its own, so it stays a pale grey instead of
+ * taking the colour of the strips it faces.
+ */
+export function satin() {
+  return new THREE.MeshStandardMaterial({
+    color: '#c9c9cf',
+    metalness: 0.55,
+    roughness: 0.36,
+    envMapIntensity: 0.65,
+    // a little light of its own keeps it silver whichever way it turns
+    emissive: '#8f8f96',
+    emissiveIntensity: 0.38,
+  })
+}
+
+/** Bright polished silver for details in relief, so they read raised rather than as holes. */
+export function brightChrome() {
+  return new THREE.MeshStandardMaterial({
+    color: '#f2f2f5',
+    metalness: 0.9,
+    roughness: 0.2,
+    envMapIntensity: 1.3,
+    emissive: '#a9a9b0',
+    emissiveIntensity: 0.32,
+  })
+}
+
+/**
  * A thin-film sheen that adds rainbow tints at grazing angles, on top of the
  * aurora the studio already reflects. Used on two pieces in the whole site.
  */

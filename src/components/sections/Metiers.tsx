@@ -1,32 +1,17 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useDict } from '../../lib/i18n'
-import { useDesktop, useReducedMotion } from '../../lib/media'
+import { useDesktop } from '../../lib/media'
 import { scrollToId } from '../../lib/scroll'
 import { cn } from '../../lib/cn'
 import { ArrowIcon, PlusIcon } from '../ui/Button'
 import { SectionHead } from '../ui/SectionHead'
+import { LightLeak } from '../ui/LightLeak'
 import type { Dict } from '../../content/types'
 import type { Level } from '../three/MetierObject'
-
-const MetierObject = lazy(() => import('../three/MetierObject'))
+import { ObjectSlot, useNear } from '../three/ObjectSlot'
 
 const EXPO = [0.16, 1, 0.3, 1] as const
-
-/** Checked once, and the probe context is released straight away. */
-let webgl: boolean | null = null
-function hasWebGL() {
-  if (webgl !== null) return webgl
-  try {
-    const c = document.createElement('canvas')
-    const ctx = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null
-    webgl = !!ctx
-    ctx?.getExtension('WEBGL_lose_context')?.loseContext()
-  } catch {
-    webgl = false
-  }
-  return webgl
-}
 
 export function openPractice(code: string) {
   window.dispatchEvent(new CustomEvent('sp:practice', { detail: code }))
@@ -34,27 +19,6 @@ export function openPractice(code: string) {
 }
 
 type Item = Dict['metiers']['items'][number]
-
-/** A chrome object, or a still metal disc where WebGL is missing. */
-function ObjectSlot({ item, level, mount, className }: { item: Item; level: Level; mount: boolean; className?: string }) {
-  const reduced = useReducedMotion()
-  const gl = useMemo(() => hasWebGL(), [])
-  const fallback = (
-    <div className={cn('grid place-items-center', className)}>
-      <div
-        className="aspect-square w-1/2 rounded-full"
-        style={{ background: 'radial-gradient(circle at 35% 30%, #fff, #a9a9ae 30%, #2b2b30 62%, #0b0b0c 75%), #111' }}
-      />
-    </div>
-  )
-  if (!gl) return fallback
-  if (!mount) return <div className={className} />
-  return (
-    <Suspense fallback={<div className={className} />}>
-      <MetierObject kind={item.key} level={level} still={reduced} className={className} />
-    </Suspense>
-  )
-}
 
 function ServiceList({ item, className }: { item: Item; className?: string }) {
   return (
@@ -73,24 +37,8 @@ export function Metiers() {
   const d = useDict()
   const desktop = useDesktop()
   const section = useRef<HTMLElement>(null)
-  const [mount, setMount] = useState(false)
-
-  // Load the 3D code only as the section approaches.
-  useEffect(() => {
-    const el = section.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setMount(true)
-          io.disconnect()
-        }
-      },
-      { rootMargin: '900px 0px' },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
+  // load the 3D code only as the section approaches
+  const mount = useNear(section)
 
   return (
     <section id="metiers" ref={section} aria-labelledby="metiers-title" className="theme-dark relative overflow-clip">
@@ -131,7 +79,8 @@ function DesktopBands({ mount }: { mount: boolean }) {
             onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
             onFocusCapture={() => setActive(i)}
           >
-            <div className="wrap grid h-full grid-cols-12 content-start gap-x-8 py-[clamp(1.1rem,2.6vh,1.9rem)]">
+            <LightLeak on={on} x={74} />
+            <div className="wrap relative grid h-full grid-cols-12 content-start gap-x-8 py-[clamp(1.1rem,2.6vh,1.9rem)]">
               <h3 className="col-span-8">
                 <button
                   type="button"
@@ -181,7 +130,7 @@ function DesktopBands({ mount }: { mount: boolean }) {
               className="pointer-events-none absolute right-[calc(var(--gutter)-1rem)] top-1/2 size-[clamp(280px,25vw,370px)] transition-transform duration-[800ms] ease-[var(--ease-out-expo)]"
               style={{ transform: `translateY(-50%) scale(${OBJECT_SCALE[level]})` }}
             >
-              <ObjectSlot item={m} level={level} mount={mount} className="size-full" />
+              <ObjectSlot kind={m.key} level={level} mount={mount} className="size-full" />
             </div>
           </article>
         )
@@ -231,6 +180,7 @@ function TouchBands({ mount }: { mount: boolean }) {
               className="absolute inset-0 origin-left bg-ink-3 transition-transform duration-[1100ms] ease-[var(--ease-out-expo)]"
               style={{ transform: on ? 'scaleX(1)' : 'scaleX(0)' }}
             />
+            <LightLeak on={on} x={78} rest={0} />
             <div className="wrap relative py-8">
               {/* number and object share a row, so the title keeps the full width */}
               <div className="flex items-center justify-between gap-3">
@@ -240,7 +190,7 @@ function TouchBands({ mount }: { mount: boolean }) {
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <ObjectSlot item={m} level={level} mount={mount} className="-my-5 -mr-2 size-[128px] shrink-0 sm:size-[160px]" />
+                <ObjectSlot kind={m.key} level={level} mount={mount} className="-my-5 -mr-2 size-[128px] shrink-0 sm:size-[160px]" />
               </div>
               <h3 className="mt-3 font-serif text-[clamp(1.95rem,1rem+4.8vw,2.9rem)] font-medium uppercase leading-[1] tracking-[0.02em]">
                 {m.title}

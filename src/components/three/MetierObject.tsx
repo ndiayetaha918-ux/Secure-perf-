@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import type { MetierKey } from '../../content/types'
 import { Studio } from './studio'
-import { Handshake, Loupe, Strata, type Level } from './objects'
+import { Dialogue, Loupe, Strata, type Level } from './objects'
+import { Eye, Target } from './emblems'
 
 export type { Level }
+export type ObjectKind = 'conseil' | 'formation' | 'recherche' | 'mission' | 'vision'
 
 const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
-/** One métier object in its own small canvas, rendered only while on screen. */
+/**
+ * One metal object in its own small canvas, rendered only while on screen.
+ * Its entrance plays the first time it is seen.
+ */
 export default function MetierObject({
   kind,
   level,
   still = false,
   className,
 }: {
-  kind: MetierKey
+  kind: ObjectKind
   level: Level
   still?: boolean
   className?: string
@@ -26,7 +30,7 @@ export default function MetierObject({
   useEffect(() => {
     const el = wrap.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '60px' })
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -43,9 +47,11 @@ export default function MetierObject({
         aria-hidden
       >
         <Studio />
-        {kind === 'conseil' && <Handshake level={level} still={still} />}
+        {kind === 'conseil' && <Dialogue level={level} still={still} />}
         {kind === 'formation' && <Strata level={level} still={still} />}
         {kind === 'recherche' && <Loupe level={level} still={still} />}
+        {kind === 'mission' && <Target level={level} still={still} />}
+        {kind === 'vision' && <Eye level={level} still={still} />}
       </Canvas>
     </div>
   )

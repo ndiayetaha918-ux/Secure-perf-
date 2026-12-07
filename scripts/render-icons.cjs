@@ -1,6 +1,6 @@
 /**
- * Renders the still 3D icons used by the site (Mission, Vision) from the
- * same studio and materials as the live objects.
+ * Renders still images of the 3D objects (for review, or for a still version)
+ * from the same studio and materials as the live objects.
  *   npm run dev            (in another terminal)
  *   node scripts/render-icons.cjs [outDir] [kinds...]
  * Writes transparent PNGs; convert to WebP with:
@@ -9,8 +9,8 @@
 const { chromium } = require('playwright')
 const path = require('node:path')
 
-const out = process.argv[2] || path.join(__dirname, '..', 'src', 'assets', 'icons')
-const kinds = process.argv.slice(3).length ? process.argv.slice(3) : ['mission', 'vision']
+const out = process.argv[2] || process.cwd()
+const kinds = process.argv.slice(3).length ? process.argv.slice(3) : ['conseil', 'formation', 'recherche', 'mission', 'vision']
 const base = process.env.DEV_URL || 'http://127.0.0.1:5173'
 
 ;(async () => {

@@ -2,8 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
-import { chrome, iridescentChrome, lensGlass } from './studio'
+import { brightChrome, chrome, iridescentChrome, lensGlass, satin } from './studio'
+import { boss, bubble, circle, easeOutBack, easeOutCubic, relief, roundRect, span } from './relief'
 
 export type Level = 'idle' | 'on' | 'off'
 
@@ -21,72 +21,108 @@ if (typeof window !== 'undefined') {
   )
 }
 
-const damp = THREE.MathUtils.damp
+export const damp = THREE.MathUtils.damp
 const levelValue = (l: Level) => (l === 'on' ? 1 : l === 'off' ? -1 : 0)
 
-type ObjectProps = { level?: Level; still?: boolean }
+export type ObjectProps = { level?: Level; still?: boolean }
 
-/** A clock that stops when motion is reduced, and the damped open/closed state. */
-function useDrive(level: Level, still: boolean) {
+/**
+ * The clocks every object runs on. `t` stops when motion is reduced; `life` counts
+ * from the object's first frame on screen and drives its entrance (with reduced
+ * motion the entrance is simply over). `k` is the damped open/closed state.
+ */
+export function useDrive(level: Level, still: boolean) {
   const clock = useRef(0)
+  const life = useRef(still ? 99 : 0)
   const k = useRef(0)
   return (dt: number) => {
     const step = Math.min(dt, 0.05)
-    if (!still) clock.current += step
+    if (!still) {
+      clock.current += step
+      life.current += step
+    }
     k.current = damp(k.current, levelValue(level), 3, step)
-    return { t: clock.current, k: k.current, on: Math.max(0, k.current), step }
+    return { t: clock.current, life: life.current, k: k.current, on: Math.max(0, k.current), step }
   }
 }
 
-/* ───────────── Advisory: a handshake ─────────────
-   Two hands meeting, in chrome. The shape is the "handshake" icon from
-   Phosphor Icons (MIT, phosphoricons.com), extruded with a rounded bevel; its
-   sides catch the aurora of the studio, so the colour sits on the contour. */
-const HANDSHAKE_D =
-  'M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z'
+/* ───────────── Advisory: a conversation ─────────────
+   Two speech bubbles built like the logo mark: a proud polished rim, a satin
+   plate inside, and on it the content in relief (three dots for the one
+   speaking, two lines of text for the answer). They come in one after the
+   other; the dots then keep "typing". Open, the two face you and part a little. */
+const BUBBLE_A = bubble(1.9, 1.3, 0.42, -1)
+const BUBBLE_B = bubble(1.5, 1.02, 0.36, 1)
 
-function handshakeGeometry() {
-  const svg = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${HANDSHAKE_D}"/></svg>`)
-  const shapes = svg.paths.flatMap((p) => p.toShapes())
-  const geo = new THREE.ExtrudeGeometry(shapes, {
-    depth: 22,
-    bevelEnabled: true,
-    bevelThickness: 7,
-    bevelSize: 2.6,
-    bevelSegments: 8,
-    curveSegments: 28,
-  })
-  geo.rotateX(Math.PI) // SVG y runs down
-  geo.center()
-  geo.scale(2.5 / 256, 2.5 / 256, 2.5 / 256)
-  geo.computeVertexNormals()
-  return geo
-}
-
-export function Handshake({ level = 'idle', still = false }: ObjectProps) {
-  // faces in chrome, sides with the thin-film sheen: the colour runs along the outline
-  const mats = useMemo(() => [chrome(0.3), iridescentChrome(0.7)], [])
-  const geo = useMemo(handshakeGeometry, [])
+export function Dialogue({ level = 'idle', still = false }: ObjectProps) {
+  const rimMat = useMemo(() => iridescentChrome(0.6), [])
+  const plateMat = useMemo(() => satin(), [])
+  const bossMat = useMemo(() => brightChrome(), [])
+  const a = useMemo(() => relief(BUBBLE_A, { rim: 0.13, depth: 0.22, bevel: 0.055 }), [])
+  const b = useMemo(() => relief(BUBBLE_B, { rim: 0.11, depth: 0.18, bevel: 0.05 }), [])
+  const dot = useMemo(() => boss(circle(0.13), 0.04, 0.05), [])
+  const lines = useMemo(() => [boss(roundRect(0.86, 0.15, 0.075), 0.03, 0.03), boss(roundRect(0.56, 0.15, 0.075), 0.03, 0.03)], [])
   const group = useRef<THREE.Group>(null)
+  const ga = useRef<THREE.Group>(null)
+  const gb = useRef<THREE.Group>(null)
+  const dots = useRef<(THREE.Mesh | null)[]>([])
   const drive = useDrive(level, still)
 
   useFrame((_, dt) => {
     const g = group.current
-    if (!g) return
-    const { t, on, k, step } = drive(dt)
-    // a slow, small sway; open, it turns to face you
-    const ry = (-0.2 + Math.sin(t * 0.45) * 0.16) * (1 - on * 0.85)
-    const rx = (0.3 + Math.sin(t * 0.33) * 0.05) * (1 - on * 0.6)
-    g.rotation.y = damp(g.rotation.y, ry + pointer.x * 0.12, 3, step)
+    if (!g || !ga.current || !gb.current) return
+    const { t, life, on, k, step } = drive(dt)
+    // entrance: the answer slides in from the right, then the question pops in front
+    const pb = easeOutBack(span(life, 0.05, 0.9), 1.3)
+    const pa = easeOutBack(span(life, 0.35, 0.9), 1.5)
+    gb.current.position.set(0.52 + (1 - pb) * 1.4 + on * 0.12, 0.42 + on * 0.06 + Math.sin(t * 0.9 + 1.4) * 0.03, -0.55)
+    gb.current.scale.setScalar(Math.max(0.001, pb) * 0.94)
+    gb.current.rotation.y = (1 - pb) * -1.1
+    ga.current.position.set(-0.36 - on * 0.1, -0.2 + Math.sin(t * 0.9) * 0.035, 0.12)
+    ga.current.scale.setScalar(Math.max(0.001, pa))
+    ga.current.rotation.y = (1 - pa) * 1.2
+    ga.current.rotation.z = (1 - pa) * 0.35
+    // the dots arrive one by one, then rise in turn as if typing
+    dots.current.forEach((m, i) => {
+      if (!m) return
+      const pd = easeOutBack(span(life, 0.85 + i * 0.12, 0.5), 2)
+      const wave = Math.max(0, Math.sin(t * (3.4 + on * 1.6) - i * 0.9))
+      m.scale.setScalar(Math.max(0.001, pd))
+      m.position.z = a.plateTop + wave * wave * 0.07
+    })
+    // the pair sways slowly; open, it turns to face you
+    const ry = (-0.28 + Math.sin(t * 0.45) * 0.16) * (1 - on * 0.85)
+    const rx = (0.16 + Math.sin(t * 0.33) * 0.05) * (1 - on * 0.6)
+    g.rotation.y = damp(g.rotation.y, ry + pointer.x * 0.14, 3, step)
     g.rotation.x = damp(g.rotation.x, rx + pointer.y * 0.08, 3, step)
-    g.rotation.z = damp(g.rotation.z, -0.06 + Math.sin(t * 0.4) * 0.02, 3, step)
-    g.position.y = Math.sin(t * 0.8) * 0.03
-    g.scale.setScalar(0.98 + k * 0.06)
+    g.position.y = 0.06 + Math.sin(t * 0.7) * 0.025
+    g.scale.setScalar(0.95 + k * 0.06)
   })
 
   return (
     <group ref={group}>
-      <mesh geometry={geo} material={mats} />
+      <group ref={gb}>
+        <mesh geometry={b.rim} material={rimMat} />
+        <mesh geometry={b.plate} material={plateMat} />
+        {lines.map((geo, i) => (
+          <mesh key={i} geometry={geo} material={bossMat} position={[i ? -0.24 : -0.09, i ? -0.14 : 0.13, b.plateTop]} />
+        ))}
+      </group>
+      <group ref={ga}>
+        <mesh geometry={a.rim} material={rimMat} />
+        <mesh geometry={a.plate} material={plateMat} />
+        {[-0.42, 0, 0.42].map((x, i) => (
+          <mesh
+            key={x}
+            ref={(m: THREE.Mesh | null) => {
+              dots.current[i] = m
+            }}
+            geometry={dot}
+            material={bossMat}
+            position={[x, 0.02, a.plateTop]}
+          />
+        ))}
+      </group>
     </group>
   )
 }
@@ -135,107 +171,66 @@ export function Strata({ level = 'idle', still = false }: ObjectProps) {
 }
 
 /* ───────────── Research and evaluation: a magnifying glass ─────────────
-   A chrome rim with a clear coated lens (the thin-film sheen shows at its
-   edge) and a graphite handle. It sways a little; open, it turns to you. */
+   A polished rim with a clear coated lens, on a handle of satin steel (light
+   enough to read on black) ringed with two polished bands. It swings in on
+   arrival, then scans slowly in a small circle; open, it turns to you. */
 export function Loupe({ level = 'idle', still = false }: ObjectProps) {
   const rimMat = useMemo(() => iridescentChrome(0.55), [])
-  const metal = useMemo(() => chrome(0.14), [])
-  const grip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#232327', metalness: 0.65, roughness: 0.32, envMapIntensity: 1.3 }), [])
+  const metal = useMemo(() => chrome(0.12), [])
+  const grip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#d9d9de', metalness: 1, roughness: 0.34, envMapIntensity: 1.6 }), [])
   const glass = useMemo(() => lensGlass(), [])
   const group = useRef<THREE.Group>(null)
+  const swing = useRef<THREE.Group>(null)
   const drive = useDrive(level, still)
 
   useFrame((_, dt) => {
     const g = group.current
-    if (!g) return
-    const { t, on, k, step } = drive(dt)
-    const ry = (0.5 + Math.sin(t * 0.42) * 0.22) * (1 - on * 0.85)
+    if (!g || !swing.current) return
+    const { t, life, on, k, step } = drive(dt)
+    // entrance: it swings up from below, turning on its handle
+    const p = easeOutBack(span(life, 0.05, 1.25), 1.25)
+    swing.current.rotation.z = (1 - p) * -1.5
+    swing.current.rotation.y = (1 - p) * 2.4
+    swing.current.position.y = (1 - easeOutCubic(span(life, 0.05, 0.9))) * -1.2
+    // then a slow scan, as if reading a page
+    const scan = 1 - on * 0.8
+    const ry = (0.45 + Math.sin(t * 0.42) * 0.2) * (1 - on * 0.85)
     const rx = (-0.12 + Math.sin(t * 0.31) * 0.06) * (1 - on * 0.6)
     g.rotation.y = damp(g.rotation.y, ry + pointer.x * 0.12, 3, step)
     g.rotation.x = damp(g.rotation.x, rx + pointer.y * 0.08, 3, step)
-    g.position.y = Math.sin(t * 0.75) * 0.03
+    g.position.x = Math.cos(t * 0.7) * 0.09 * scan
+    g.position.y = Math.sin(t * 0.7) * 0.06 * scan
     g.scale.setScalar(0.96 + k * 0.06)
   })
 
   return (
     <group ref={group}>
-      {/* the whole glass leans so the handle points down and to the right */}
-      <group rotation-z={0.72} position={[-0.32, 0.3, 0]}>
-        <mesh material={rimMat}>
-          <torusGeometry args={[0.66, 0.085, 40, 160]} />
-        </mesh>
-        <mesh material={glass} scale={[1, 1, 0.13]}>
-          <sphereGeometry args={[0.62, 64, 32]} />
-        </mesh>
-        {/* collar, handle, end cap */}
-        <mesh material={metal} position={[0, -0.86, 0]}>
-          <cylinderGeometry args={[0.1, 0.12, 0.24, 48]} />
-        </mesh>
-        <mesh material={grip} position={[0, -1.46, 0]}>
-          <cylinderGeometry args={[0.13, 0.11, 0.98, 48]} />
-        </mesh>
-        <mesh material={metal} position={[0, -1.95, 0]}>
-          <sphereGeometry args={[0.13, 32, 16]} />
-        </mesh>
+      <group ref={swing}>
+        {/* the whole glass leans so the handle points down and to the right */}
+        <group rotation-z={0.72} position={[-0.32, 0.3, 0]}>
+          <mesh material={rimMat}>
+            <torusGeometry args={[0.66, 0.09, 48, 160]} />
+          </mesh>
+          <mesh material={glass} scale={[1, 1, 0.13]}>
+            <sphereGeometry args={[0.62, 64, 32]} />
+          </mesh>
+          {/* collar, handle with two bands, end cap */}
+          <mesh material={metal} position={[0, -0.86, 0]}>
+            <cylinderGeometry args={[0.1, 0.125, 0.24, 48]} />
+          </mesh>
+          <mesh material={grip} position={[0, -1.46, 0]}>
+            <cylinderGeometry args={[0.13, 0.115, 0.98, 48]} />
+          </mesh>
+          {[-1.12, -1.8].map((y) => (
+            <mesh key={y} material={rimMat} position={[0, y, 0]} rotation-x={Math.PI / 2}>
+              <torusGeometry args={[0.128, 0.022, 16, 64]} />
+            </mesh>
+          ))}
+          <mesh material={metal} position={[0, -1.95, 0]}>
+            <sphereGeometry args={[0.13, 32, 16]} />
+          </mesh>
+        </group>
       </group>
-    </group>
-  )
-}
-
-/* ───────────── Mission: a balance ─────────────
-   Fair decisions: a beam resting on a single point. */
-export function Balance({ still = true }: ObjectProps) {
-  const mat = useMemo(() => chrome(0.13), [])
-  const soft = useMemo(() => chrome(0.22), [])
-  const beam = useRef<THREE.Group>(null)
-  const drive = useDrive('idle', still)
-  useFrame((_, dt) => {
-    const { t } = drive(dt)
-    if (beam.current) beam.current.rotation.z = -0.025 + Math.sin(t * 0.6) * 0.04
-  })
-  return (
-    <group rotation={[0.18, -0.55, 0]} position={[0, -0.12, 0]}>
-      <mesh material={soft} position={[0, -0.86, 0]}>
-        <cylinderGeometry args={[0.62, 0.68, 0.08, 96]} />
-      </mesh>
-      <mesh material={mat} position={[0, -0.3, 0]}>
-        <coneGeometry args={[0.26, 1.06, 96]} />
-      </mesh>
-      <group ref={beam} position={[0, 0.27, 0]}>
-        <mesh material={mat} rotation-z={Math.PI / 2}>
-          <cylinderGeometry args={[0.036, 0.036, 2.5, 32]} />
-        </mesh>
-        <mesh material={mat}>
-          <sphereGeometry args={[0.085, 32, 24]} />
-        </mesh>
-        <mesh material={mat} position={[-1.22, 0.24, 0]}>
-          <sphereGeometry args={[0.24, 48, 32]} />
-        </mesh>
-        <mesh material={mat} position={[1.22, 0.24, 0]}>
-          <sphereGeometry args={[0.24, 48, 32]} />
-        </mesh>
-      </group>
-    </group>
-  )
-}
-
-/* ───────────── Vision: reach ─────────────
-   A sphere and the rings it sends out: influence that widens,
-   region by region. */
-export function Reach() {
-  const mat = useMemo(() => chrome(0.07), [])
-  const ring = useMemo(() => chrome(0.14), [])
-  const radii = [0.78, 1.12, 1.46]
-  return (
-    <group rotation={[1.02, 0, 0.08]} position={[0, 0.06, 0]}>
-      <mesh material={mat} position={[0, 0, -0.34]}>
-        <sphereGeometry args={[0.38, 96, 64]} />
-      </mesh>
-      {radii.map((r, i) => (
-        <mesh key={r} material={ring} position={[0, 0, i * 0.06]}>
-          <torusGeometry args={[r, 0.034 - i * 0.004, 20, 220]} />
-        </mesh>
-      ))}
     </group>
   )
 }

@@ -28,7 +28,7 @@ export const fr: Dict = {
     home: 'SECURE PERF, accueil',
   },
   hero: {
-    h1: 'Conseil, formation et recherche en sécurité intérieure',
+    h1: 'Conseil, formation et recherche en sécurité',
     lead:
       'Cabinet indépendant fondé à Dakar. Nous accompagnons les autorités, les services de sécurité, les organisations internationales, les entreprises et les collectivités qui conçoivent, évaluent ou réforment leurs dispositifs de sécurité.',
     ctaSecondary: 'Voir les trois métiers',

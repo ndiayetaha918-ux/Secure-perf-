@@ -28,7 +28,7 @@ export const en: Dict = {
     home: 'SECURE PERF, home',
   },
   hero: {
-    h1: 'Advisory, training and research in internal security',
+    h1: 'Advisory, training and research in security',
     lead:
       'An independent firm founded in Dakar. We work with governments, security services, international organisations, companies and local authorities that design, assess or reform their security systems.',
     ctaSecondary: 'See the three practices',

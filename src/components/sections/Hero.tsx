@@ -93,6 +93,18 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="theme-dark relative isolate flex min-h-dvh flex-col overflow-clip pt-[var(--nav-h)] pb-[calc(var(--dock-h)+24px)] lg:pb-[var(--nav-h)]"
     >
+      {/* A soft white light from above, so the black is never flat; drawn once, never animated. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background: [
+            'radial-gradient(70% 55% at 50% -8%, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04) 45%, transparent 72%)',
+            'radial-gradient(45% 35% at 50% 32%, rgb(255 255 255 / 0.05), transparent 70%)',
+            'linear-gradient(180deg, #131315 0%, #0b0b0c 62%, #0a0a0b 100%)',
+          ].join(', '),
+        }}
+      />
       <div className="wrap flex flex-1 flex-col items-center justify-center text-center">
         <div ref={stage} className="mb-[clamp(2rem,5vh,3.5rem)] will-change-transform">
           <LogoMark
