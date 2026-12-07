@@ -18,7 +18,18 @@ const PHOTOS = import.meta.glob('../../assets/founders/*.{jpg,jpeg,webp,png,avif
 }) as Record<string, string>
 const photoFor = (slug: string) => Object.entries(PHOTOS).find(([k]) => k.includes(`/${slug}.`))?.[1]
 
-function Portrait({ person, className, mono = 'text-[40cqw]' }: { person: Founder; className?: string; mono?: string }) {
+/** `tight` frames a photograph closer on the face (the near-square cards on phones). */
+function Portrait({
+  person,
+  className,
+  mono = 'text-[40cqw]',
+  tight = false,
+}: {
+  person: Founder
+  className?: string
+  mono?: string
+  tight?: boolean
+}) {
   const src = photoFor(person.slug)
   if (src) {
     return (
@@ -28,6 +39,7 @@ function Portrait({ person, className, mono = 'text-[40cqw]' }: { person: Founde
         loading="lazy"
         className={cn(
           'size-full object-cover object-[50%_30%] grayscale contrast-[1.05]',
+          tight && 'origin-[50%_16%] scale-[1.5]',
           className,
         )}
       />
@@ -84,7 +96,7 @@ function Bio({ person, className }: { person: Founder; className?: string }) {
           <h4 className="label text-muted">{L.expertise}</h4>
           <ul className="mt-3 flex flex-wrap gap-2">
             {person.expertise.map((x) => (
-              <li key={x} className="rounded-full border border-line px-3 py-1.5 text-[0.88rem] leading-tight">
+              <li key={x} className="rounded-[14px] border border-line px-3 py-1.5 text-[0.88rem] leading-tight">
                 {x}
               </li>
             ))}
@@ -222,7 +234,7 @@ function FounderColumns() {
               >
                 <div
                   data-lenis-prevent
-                  className="flex h-full flex-col overflow-y-auto p-8 [scrollbar-width:thin]"
+                  className="flex h-full flex-col overflow-y-auto p-8 pb-14 [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,#000_calc(100%-3rem),transparent)]"
                   style={{
                     opacity: on ? 1 : 0,
                     transform: on ? 'none' : 'translateY(12px)',
@@ -251,7 +263,7 @@ function FounderStack() {
         return (
           <li key={p.slug}>
             <div className="theme-dark relative aspect-[4/3.9] overflow-hidden rounded-[22px] bg-ink-3">
-              <Portrait person={p} className="absolute inset-0" />
+              <Portrait person={p} tight className="absolute inset-0" />
               <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
               <div className="absolute bottom-0 left-0 flex flex-col gap-1.5 p-5">
                 <h3 className="font-serif text-[1.7rem] font-medium leading-tight">{p.name}</h3>
