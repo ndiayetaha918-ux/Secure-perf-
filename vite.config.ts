@@ -8,6 +8,8 @@ import { resolve } from 'node:path'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  // '@/…' points at src/, the convention shadcn components are written against
+  resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
   build: {
     target: 'es2022',
     rollupOptions: {

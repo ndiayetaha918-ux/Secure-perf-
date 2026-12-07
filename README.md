@@ -24,7 +24,8 @@ Le dossier `dist/` est un site statique (chemins relatifs) : il se dépose tel q
 | Métiers | Trois bandes (Conseil, Formation, Recherche et évaluation) qui se déploient au survol sur ordinateur et au défilement sur téléphone, chacune avec son objet 3D métallique. |
 | Prestations | Catalogue guidé en trois temps : choisir une pratique, puis une prestation, puis lire ce qu'elle produit (durée, public, livrables ; les douze modules pour RC2). |
 | Offres | Carrousel en anneau 3D : les quatre offres packagées et les quatre formules d'engagement du document. Flèches, clavier, glisser, clic sur une carte latérale ; défilement automatique quand il est visible, suspendu pendant toute interaction. |
-| Interlocuteurs, méthode | Publics servis, quatre étapes de mission, standards de livrables. |
+| Interlocuteurs | Quatre cartes distribuées au défilement (`src/components/ui/card-deal.tsx`) : elles arrivent remplies d'un dégradé arc-en-ciel, se posent et redeviennent papier et encre ; un halo arc-en-ciel suit ensuite le pointeur entre les cartes. |
+| Méthode | Quatre étapes de mission, standards de livrables. |
 | Fondateurs | Portraits ; le survol (ou « Voir le parcours » sur téléphone) révèle parcours, expertises et qualifications, en fondu, sans changement de hauteur. |
 | Engagements | Cinq engagements numérotés et, à côté, ce que le cabinet ne fait pas. |
 | Contact | Formulaire (il ouvre la messagerie du visiteur, aucun serveur requis). |
@@ -54,6 +55,7 @@ Tous les textes sont dans `src/content/fr.ts` et `src/content/en.ts`, avec la m�
 - Identité monochrome (encre, graphite, acier, argent, os, papier). Seule exception : un léger reflet irisé sur deux pièces métalliques.
 - Carrousel des offres (`src/components/offers/`) : données (`data.ts`), géométrie de l'anneau (`ringLayout.ts`), rotation (`useRing.ts`, une seule valeur partagée, élan amorti par Motion) et rendu des cartes (`OfferCard.tsx`) sont séparés.
 - Les icônes Mission et Vision sont des rendus fixes des objets 3D (`src/assets/icons/`). Pour les régénérer : lancer `npm run dev`, puis `node scripts/render-icons.cjs <dossier> mission vision` et convertir en WebP.
+- Alias `@/` vers `src/` (Vite et TypeScript), la convention des composants shadcn ; les composants génériques vont dans `src/components/ui/`.
 - Préférence « réduire les animations » respectée : tout le contenu est visible d'emblée, le carrousel change de carte sans glisser.
 - Sur téléphone : barre de navigation basse avec section courante et progression de lecture, menu plein écran, bandes métiers activées au défilement, parcours des fondateurs dépliables.
 
