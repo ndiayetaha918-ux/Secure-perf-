@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import type { MetierKey } from '../../content/types'
 import { Studio } from './studio'
-import { Lens, Rings, Strata, type Level } from './objects'
+import { Handshake, Loupe, Strata, type Level } from './objects'
 
 export type { Level }
 
@@ -43,9 +43,9 @@ export default function MetierObject({
         aria-hidden
       >
         <Studio />
-        {kind === 'conseil' && <Rings level={level} still={still} />}
+        {kind === 'conseil' && <Handshake level={level} still={still} />}
         {kind === 'formation' && <Strata level={level} still={still} />}
-        {kind === 'recherche' && <Lens level={level} still={still} />}
+        {kind === 'recherche' && <Loupe level={level} still={still} />}
       </Canvas>
     </div>
   )

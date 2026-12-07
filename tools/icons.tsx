@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Studio } from '../src/components/three/studio'
-import { Balance, Lens, Rings, Strata, Reach, type Level } from '../src/components/three/objects'
+import { Balance, Handshake, Loupe, Strata, Reach, type Level } from '../src/components/three/objects'
 
 const q = new URLSearchParams(window.location.search)
 const kind = q.get('kind') ?? 'mission'
@@ -29,9 +29,9 @@ function Scene() {
       <Studio />
       {kind === 'mission' && <Balance still />}
       {kind === 'vision' && <Reach />}
-      {kind === 'conseil' && <Rings level={level} />}
+      {kind === 'conseil' && <Handshake level={level} />}
       {kind === 'formation' && <Strata level={level} />}
-      {kind === 'recherche' && <Lens level={level} />}
+      {kind === 'recherche' && <Loupe level={level} />}
       <Ready />
     </>
   )

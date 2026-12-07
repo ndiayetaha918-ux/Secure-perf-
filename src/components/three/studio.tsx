@@ -21,8 +21,6 @@ export function Studio() {
       <Lightformer form="rect" intensity={2.4} color="#5fb4ff" position={[5, 0.8, -0.5]} rotation-y={-Math.PI / 2} scale={[2.2, 6, 1]} />
       <Lightformer form="rect" intensity={2.2} color="#9b86ff" position={[4, -1.8, -3]} rotation-y={-Math.PI / 2.4} scale={[3, 1.4, 1]} />
       <Lightformer form="rect" intensity={1.6} color="#ff7fc4" position={[2.5, 4.2, 2]} rotation-x={Math.PI / 2.5} scale={[3, 1, 1]} />
-      <Lightformer form="rect" intensity={1.3} color="#ff7a59" position={[-3.5, -1.6, 5]} scale={[3, 1.1, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#5fb4ff" position={[3.5, -1.3, 5]} scale={[3, 1.1, 1]} />
       <Lightformer form="rect" intensity={0.7} color="#ffffff" position={[0, -5, 1]} rotation-x={-Math.PI / 2} scale={[10, 10, 1]} />
     </Environment>
   )

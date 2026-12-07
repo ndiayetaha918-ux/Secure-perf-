@@ -6,8 +6,8 @@ import { SectionHead } from '@/components/ui/SectionHead'
 
 /*
  * Who the firm works with: four cards dealt into a grid as the page scrolls.
- * Each card carries a faint aurora while it flies and lands plain; the light
- * behind the grid keeps a little of it.
+ * The text stays plain: the aurora only rings each card, very faintly, once it
+ * has landed, and lights the grid from behind.
  */
 const ICONS: LucideIcon[] = [Landmark, Globe, Building2, UsersRound]
 

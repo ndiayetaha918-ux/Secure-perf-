@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { chrome, iridescentChrome, lensGlass } from './studio'
 
 export type Level = 'idle' | 'on' | 'off'
@@ -37,61 +38,55 @@ function useDrive(level: Level, still: boolean) {
   }
 }
 
-/* ───────────── Advisory: three rings held together ─────────────
-   Borromean rings: no two rings are linked, yet the three cannot be
-   separated. Cooperation, in one object. */
-class EllipseCurve3 extends THREE.Curve<THREE.Vector3> {
-  a: number
-  b: number
-  plane: 0 | 1 | 2
-  constructor(a: number, b: number, plane: 0 | 1 | 2) {
-    super()
-    this.a = a
-    this.b = b
-    this.plane = plane
-  }
-  getPoint(t: number, target = new THREE.Vector3()) {
-    const th = t * Math.PI * 2
-    const u = this.a * Math.cos(th)
-    const v = this.b * Math.sin(th)
-    if (this.plane === 0) return target.set(u, v, 0)
-    if (this.plane === 1) return target.set(0, u, v)
-    return target.set(v, 0, u)
-  }
+/* ───────────── Advisory: a handshake ─────────────
+   Two hands meeting, in chrome. The shape is the "handshake" icon from
+   Phosphor Icons (MIT, phosphoricons.com), extruded with a rounded bevel; its
+   sides catch the aurora of the studio, so the colour sits on the contour. */
+const HANDSHAKE_D =
+  'M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z'
+
+function handshakeGeometry() {
+  const svg = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${HANDSHAKE_D}"/></svg>`)
+  const shapes = svg.paths.flatMap((p) => p.toShapes())
+  const geo = new THREE.ExtrudeGeometry(shapes, {
+    depth: 22,
+    bevelEnabled: true,
+    bevelThickness: 7,
+    bevelSize: 2.6,
+    bevelSegments: 8,
+    curveSegments: 28,
+  })
+  geo.rotateX(Math.PI) // SVG y runs down
+  geo.center()
+  geo.scale(2.5 / 256, 2.5 / 256, 2.5 / 256)
+  geo.computeVertexNormals()
+  return geo
 }
 
-const DIAGONAL = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 1, 1).normalize(), new THREE.Vector3(0, 0, 1))
-
-export function Rings({ level = 'idle', still = false }: ObjectProps) {
-  const mats = useMemo(() => [chrome(0.12), iridescentChrome(0.55), chrome(0.16)], [])
-  const geos = useMemo(
-    () => ([0, 1, 2] as const).map((p) => new THREE.TubeGeometry(new EllipseCurve3(1.12, 0.7, p), 260, 0.068, 24, true)),
-    [],
-  )
+export function Handshake({ level = 'idle', still = false }: ObjectProps) {
+  // faces in chrome, sides with the thin-film sheen: the colour runs along the outline
+  const mats = useMemo(() => [chrome(0.3), iridescentChrome(0.7)], [])
+  const geo = useMemo(handshakeGeometry, [])
   const group = useRef<THREE.Group>(null)
   const drive = useDrive(level, still)
-  const qT = useMemo(() => new THREE.Quaternion(), [])
-  const e = useMemo(() => new THREE.Euler(), [])
 
   useFrame((_, dt) => {
     const g = group.current
     if (!g) return
     const { t, on, k, step } = drive(dt)
-    // idle: a slow tumble; open: the rings turn to face you along their axis of symmetry
-    e.set(0.55 + t * 0.19, 0.4 + t * 0.27, t * 0.07)
-    qT.setFromEuler(e)
-    qT.slerp(DIAGONAL, on * 0.85)
-    g.quaternion.slerp(qT, 1 - Math.exp(-4 * step))
-    g.position.x = damp(g.position.x, pointer.x * 0.06, 3, step)
-    g.position.y = damp(g.position.y, -pointer.y * 0.05, 3, step)
-    g.scale.setScalar(0.86 + k * 0.06)
+    // a slow, small sway; open, it turns to face you
+    const ry = (-0.2 + Math.sin(t * 0.45) * 0.16) * (1 - on * 0.85)
+    const rx = (0.3 + Math.sin(t * 0.33) * 0.05) * (1 - on * 0.6)
+    g.rotation.y = damp(g.rotation.y, ry + pointer.x * 0.12, 3, step)
+    g.rotation.x = damp(g.rotation.x, rx + pointer.y * 0.08, 3, step)
+    g.rotation.z = damp(g.rotation.z, -0.06 + Math.sin(t * 0.4) * 0.02, 3, step)
+    g.position.y = Math.sin(t * 0.8) * 0.03
+    g.scale.setScalar(0.98 + k * 0.06)
   })
 
   return (
     <group ref={group}>
-      {geos.map((geo, i) => (
-        <mesh key={i} geometry={geo} material={mats[i]} />
-      ))}
+      <mesh geometry={geo} material={mats} />
     </group>
   )
 }
@@ -139,76 +134,48 @@ export function Strata({ level = 'idle', still = false }: ObjectProps) {
   )
 }
 
-/* ───────────── Research and evaluation: a lens over a field ─────────────
-   A lens drifts over a field of points; the points beneath it rise and
-   grow, read one by one. Open the band and the lens settles on the centre. */
-const GRID = 9
-const SPACING = 0.25
-const LENS_R = 0.62
-
-export function Lens({ level = 'idle', still = false }: ObjectProps) {
-  const dotMat = useMemo(() => chrome(0.18), [])
-  const ringMat = useMemo(() => iridescentChrome(0.35), [])
+/* ───────────── Research and evaluation: a magnifying glass ─────────────
+   A chrome rim with a clear coated lens (the thin-film sheen shows at its
+   edge) and a graphite handle. It sways a little; open, it turns to you. */
+export function Loupe({ level = 'idle', still = false }: ObjectProps) {
+  const rimMat = useMemo(() => iridescentChrome(0.55), [])
+  const metal = useMemo(() => chrome(0.14), [])
+  const grip = useMemo(() => new THREE.MeshStandardMaterial({ color: '#232327', metalness: 0.65, roughness: 0.32, envMapIntensity: 1.3 }), [])
   const glass = useMemo(() => lensGlass(), [])
-  const dotGeo = useMemo(() => new THREE.SphereGeometry(0.06, 20, 14), [])
-  const field = useMemo(() => {
-    const pts: [number, number][] = []
-    const h = ((GRID - 1) * SPACING) / 2
-    for (let i = 0; i < GRID; i++)
-      for (let j = 0; j < GRID; j++) {
-        const x = i * SPACING - h
-        const z = j * SPACING - h
-        if (Math.hypot(x, z) <= h + 0.02) pts.push([x, z])
-      }
-    return pts
-  }, [])
-  const dots = useRef<THREE.InstancedMesh>(null)
-  const lens = useRef<THREE.Group>(null)
-  const plate = useRef<THREE.Group>(null)
+  const group = useRef<THREE.Group>(null)
   const drive = useDrive(level, still)
-  const m4 = useMemo(() => new THREE.Matrix4(), [])
-  const pos = useMemo(() => new THREE.Vector3(), [])
-  const q = useMemo(() => new THREE.Quaternion(), [])
-  const sc = useMemo(() => new THREE.Vector3(), [])
-  const lp = useRef({ x: 0, z: 0 })
 
   useFrame((_, dt) => {
-    const p = plate.current
-    const L = lens.current
-    const D = dots.current
-    if (!p || !L || !D) return
+    const g = group.current
+    if (!g) return
     const { t, on, k, step } = drive(dt)
-    // lens path: a slow Lissajous over the field, drawn to the centre when open
-    const tx = Math.sin(t * 0.42) * 0.62 * (1 - on)
-    const tz = Math.sin(t * 0.31 + 1.2) * 0.5 * (1 - on)
-    lp.current.x = damp(lp.current.x, tx, 2.4, step)
-    lp.current.z = damp(lp.current.z, tz, 2.4, step)
-    L.position.set(lp.current.x, 0.42 + on * 0.08, lp.current.z)
-    for (let i = 0; i < field.length; i++) {
-      const [x, z] = field[i]
-      const d = Math.hypot(x - lp.current.x, z - lp.current.z)
-      const f = Math.max(0, 1 - d / LENS_R)
-      const e = f * f * (3 - 2 * f)
-      pos.set(x, 0.02 + e * (0.16 + on * 0.08), z)
-      sc.setScalar(1 + e * (0.9 + on * 0.5))
-      m4.compose(pos, q, sc)
-      D.setMatrixAt(i, m4)
-    }
-    D.instanceMatrix.needsUpdate = true
-    p.rotation.x = damp(p.rotation.x, 0.62 + pointer.y * 0.08, 3, step)
-    p.rotation.y = damp(p.rotation.y, -0.35 + pointer.x * 0.2 + Math.sin(t * 0.2) * 0.12, 3, step)
-    p.scale.setScalar(1.14 + k * 0.05)
+    const ry = (0.5 + Math.sin(t * 0.42) * 0.22) * (1 - on * 0.85)
+    const rx = (-0.12 + Math.sin(t * 0.31) * 0.06) * (1 - on * 0.6)
+    g.rotation.y = damp(g.rotation.y, ry + pointer.x * 0.12, 3, step)
+    g.rotation.x = damp(g.rotation.x, rx + pointer.y * 0.08, 3, step)
+    g.position.y = Math.sin(t * 0.75) * 0.03
+    g.scale.setScalar(0.96 + k * 0.06)
   })
 
   return (
-    <group ref={plate}>
-      <instancedMesh ref={dots} args={[dotGeo, dotMat, field.length]} />
-      <group ref={lens}>
-        <mesh material={ringMat} rotation-x={Math.PI / 2}>
-          <torusGeometry args={[LENS_R * 0.72, 0.04, 24, 160]} />
+    <group ref={group}>
+      {/* the whole glass leans so the handle points down and to the right */}
+      <group rotation-z={0.72} position={[-0.32, 0.3, 0]}>
+        <mesh material={rimMat}>
+          <torusGeometry args={[0.66, 0.085, 40, 160]} />
         </mesh>
-        <mesh material={glass} rotation-x={-Math.PI / 2} scale={[1, 1, 0.16]}>
-          <sphereGeometry args={[LENS_R * 0.71, 64, 32]} />
+        <mesh material={glass} scale={[1, 1, 0.13]}>
+          <sphereGeometry args={[0.62, 64, 32]} />
+        </mesh>
+        {/* collar, handle, end cap */}
+        <mesh material={metal} position={[0, -0.86, 0]}>
+          <cylinderGeometry args={[0.1, 0.12, 0.24, 48]} />
+        </mesh>
+        <mesh material={grip} position={[0, -1.46, 0]}>
+          <cylinderGeometry args={[0.13, 0.11, 0.98, 48]} />
+        </mesh>
+        <mesh material={metal} position={[0, -1.95, 0]}>
+          <sphereGeometry args={[0.13, 32, 16]} />
         </mesh>
       </group>
     </group>

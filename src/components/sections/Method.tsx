@@ -22,13 +22,24 @@ export function Method() {
             >
               {/* rail: vertical on phones, horizontal from tablets */}
               <div aria-hidden className="relative flex flex-col items-center md:mb-8 md:flex-row">
+                {/* the lit step keeps its number plain; the aurora only rings it, like a faint shadow */}
                 <span
                   className={cn(
-                    'relative z-[1] grid size-11 shrink-0 place-items-center rounded-full border font-serif text-[1.15rem] font-medium transition-colors duration-500',
-                    lit === i ? 'border-transparent bg-aurora text-ink' : 'border-line bg-ink text-fg',
+                    'relative z-[1] grid size-11 shrink-0 place-items-center rounded-full border font-serif text-[1.15rem] font-medium text-fg transition-colors duration-500',
+                    lit === i ? 'border-transparent' : 'border-line',
                   )}
                 >
-                  {i + 1}
+                  <span
+                    className={cn('absolute -inset-px rounded-full bg-aurora transition-opacity duration-700', lit === i ? 'opacity-100' : 'opacity-0')}
+                  />
+                  <span
+                    className={cn(
+                      'absolute -inset-1 -z-10 rounded-full bg-aurora blur-[7px] transition-opacity duration-700',
+                      lit === i ? 'opacity-25' : 'opacity-0',
+                    )}
+                  />
+                  <span className="absolute inset-[0.5px] rounded-full bg-ink" />
+                  <span className="relative">{i + 1}</span>
                 </span>
                 <span className="w-px flex-1 bg-line md:h-px md:w-auto md:flex-1" />
                 <span

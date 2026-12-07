@@ -13,7 +13,8 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
  * a full-screen blurred light repainted on every pointer move, every card kept in 3D) put about
  * 2,000 elements on screen and blurred the text. This one keeps the idea and drops the cost:
  *  - the cards sit in a real CSS grid; only their transform moves (compositor work, no layout);
- *  - each card is drawn once; the aurora is a layer under the text whose opacity rises and falls;
+ *  - each card is drawn once and its text never carries colour: the aurora only appears as a hairline
+ *    around the card and a soft shadow under it, faded in as the card lands (opacity only);
  *  - once a card lands its transform is the identity again, so the text is rasterised sharp;
  *  - the light behind the grid is blurred once and only translated after that.
  * On tall desktop screens the section pins while the cards are dealt; elsewhere each card
@@ -21,7 +22,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
  */
 
 export type DealCard = {
-  /** The card's face, laid out by you. The card has a background and the aurora wash underneath. */
+  /** The card's face, laid out by you. The card gives it a surface; the aurora stays outside it. */
   content: ReactNode
   /** Stable key. */
   id: string
@@ -38,9 +39,10 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
 const PIN = '(min-width: 1024px) and (min-height: 820px) and (prefers-reduced-motion: no-preference)'
 const FLOW = '(not ((min-width: 1024px) and (min-height: 820px))) and (prefers-reduced-motion: no-preference)'
 const COLS_Q = '(min-width: 768px)'
-/** How strongly the aurora shows: on a card in flight, and behind the grid. Kept low on purpose. */
-const WASH = 0.42
-const GLOW = 0.5
+/** How strongly the aurora shows: around a card once it has landed, and behind the grid. Kept very low. */
+const RIM = 0.55
+const SHADOW = 0.3
+const GLOW = 0.4
 
 export function CardDeal({ cards, header, className, cardClassName, ...rest }: Props) {
   const root = useRef<HTMLElement>(null)
@@ -49,7 +51,13 @@ export function CardDeal({ cards, header, className, cardClassName, ...rest }: P
     () => {
       const section = root.current!
       const items = gsap.utils.toArray<HTMLElement>('[data-deal-card]', section)
-      const washes = gsap.utils.toArray<HTMLElement>('[data-deal-wash]', section)
+      const rims = gsap.utils.toArray<HTMLElement>('[data-deal-rim]', section)
+      const shadows = gsap.utils.toArray<HTMLElement>('[data-deal-shadow]', section)
+      /** The aurora around a card, appearing as it settles. */
+      const halo = (tl: gsap.core.Timeline, i: number, at: number, d: number) =>
+        tl
+          .fromTo(rims[i], { opacity: 0 }, { opacity: RIM, duration: d }, at)
+          .fromTo(shadows[i], { opacity: 0 }, { opacity: SHADOW, duration: d }, at)
       const glow = section.querySelector<HTMLElement>('[data-deal-glow]')!
       gsap.set(glow, { xPercent: -50, yPercent: -50 })
 
@@ -89,8 +97,7 @@ export function CardDeal({ cards, header, className, cardClassName, ...rest }: P
             { x: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, duration: 1, ease: 'power3.out' },
             at,
           )
-          tl.fromTo(washes[i], { opacity: 0 }, { opacity: WASH, duration: 0.35 }, at)
-          tl.to(washes[i], { opacity: 0, duration: 0.6 }, at + 0.75)
+          halo(tl, i, at + 0.72, 0.4)
         })
         tl.fromTo(glow, { opacity: 0 }, { opacity: GLOW, duration: 0.7 }, '>-0.8')
       })
@@ -98,19 +105,17 @@ export function CardDeal({ cards, header, className, cardClassName, ...rest }: P
       mm.add(FLOW, () => {
         items.forEach((card, i) => {
           const s = sideOf(i)
-          gsap
-            .timeline({
+          const tl = gsap.timeline({
               defaults: { ease: 'none' },
-              scrollTrigger: { trigger: card.parentElement, start: 'top 100%', end: 'top 58%', scrub: 0.5 },
+              scrollTrigger: { trigger: card.parentElement, start: 'top 100%', end: 'top 50%', scrub: 0.5 },
             })
-            .fromTo(
-              card,
-              { xPercent: s * 28, y: 110, rotationX: 18, rotationY: -s * 30, rotationZ: -s * 7, transformOrigin: s < 0 ? '0% 100%' : '100% 100%' },
-              { xPercent: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, duration: 1, ease: 'power2.out' },
-              0,
-            )
-            .fromTo(washes[i], { opacity: 0 }, { opacity: WASH, duration: 0.35 }, 0)
-            .to(washes[i], { opacity: 0, duration: 0.45 }, 0.55)
+          tl.fromTo(
+            card,
+            { xPercent: s * 28, y: 110, rotationX: 18, rotationY: -s * 30, rotationZ: -s * 7, transformOrigin: s < 0 ? '0% 100%' : '100% 100%' },
+            { xPercent: 0, y: 0, rotationX: 0, rotationY: 0, rotationZ: 0, duration: 1, ease: 'power2.out' },
+            0,
+          )
+          halo(tl, i, 0.8, 0.35)
         })
         gsap.fromTo(
           glow,
@@ -121,6 +126,8 @@ export function CardDeal({ cards, header, className, cardClassName, ...rest }: P
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
         gsap.set(glow, { opacity: GLOW })
+        gsap.set(rims, { opacity: RIM })
+        gsap.set(shadows, { opacity: SHADOW })
       })
 
       // The light follows a mouse once it's over the section; transform only.
@@ -171,13 +178,16 @@ export function CardDeal({ cards, header, className, cardClassName, ...rest }: P
           <ul className="relative grid gap-4 [perspective:1600px] md:grid-cols-2 lg:gap-5">
             {cards.map((c) => (
               <li key={c.id} className="flex">
-                <div
-                  data-deal-card
-                  className={cn('relative isolate flex w-full overflow-hidden rounded-[26px]', cardClassName)}
-                >
-                  {/* the aurora the card carries in flight, under the text */}
-                  <span data-deal-wash aria-hidden className="absolute inset-0 -z-10 opacity-0" style={{ background: 'var(--aurora)', filter: 'saturate(0.75)' }} />
-                  {c.content}
+                <div data-deal-card className="relative isolate flex w-full">
+                  {/* the aurora stays outside the card: a soft shadow under it and a hairline around it */}
+                  <span
+                    data-deal-shadow
+                    aria-hidden
+                    className="absolute inset-x-[6%] bottom-[-10px] top-[18%] -z-10 rounded-[30px] opacity-0"
+                    style={{ background: 'var(--aurora)', filter: 'blur(22px) saturate(0.85)' }}
+                  />
+                  <span data-deal-rim aria-hidden className="absolute -inset-px -z-10 rounded-[27px] opacity-0" style={{ background: 'var(--aurora)' }} />
+                  <div className={cn('relative flex w-full overflow-hidden rounded-[26px]', cardClassName)}>{c.content}</div>
                 </div>
               </li>
             ))}

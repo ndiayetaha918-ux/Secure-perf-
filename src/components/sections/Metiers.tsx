@@ -139,7 +139,7 @@ function DesktopBands({ mount }: { mount: boolean }) {
                   onClick={() => setActive(on ? null : i)}
                   className="text-left font-serif text-[clamp(2.2rem,0.7rem+3vw,3.9rem)] font-medium uppercase leading-[0.98] tracking-[0.02em]"
                 >
-                  <span className={cn('mr-[0.32em]', on ? 'text-aurora' : 'text-steel')}>
+                  <span className={cn('mr-[0.32em]', on ? 'text-fg' : 'text-steel')}>
                     {i + 1}.
                   </span>
                   {m.title}
@@ -236,7 +236,7 @@ function TouchBands({ mount }: { mount: boolean }) {
               <div className="flex items-center justify-between gap-3">
                 <span
                   aria-hidden
-                  className={cn('font-serif text-[clamp(2.6rem,1.6rem+4.8vw,3.6rem)] font-medium leading-none', on ? 'text-aurora' : 'text-steel')}
+                  className={cn('font-serif text-[clamp(2.6rem,1.6rem+4.8vw,3.6rem)] font-medium leading-none', on ? 'text-fg' : 'text-steel')}
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
