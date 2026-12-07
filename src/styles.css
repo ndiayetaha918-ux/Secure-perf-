@@ -57,6 +57,10 @@
   --section-y: clamp(5.5rem, 3rem + 7vw, 10rem);
   --nav-h: 76px;
   --dock-h: 64px;
+  /* The aurora: the one colour the site allows itself, in small marks and in light.
+     It takes the place the seal orange had in the first version. */
+  --aurora: linear-gradient(100deg, #ff7a59 0%, #ffc56b 21%, #6fe0b2 43%, #5fb4ff 65%, #9b86ff 84%, #ff7fc4 100%);
+  --aurora-ring: conic-gradient(from 210deg, #ff7a59, #ffc56b, #6fe0b2, #5fb4ff, #9b86ff, #ff7fc4, #ff7a59);
   color-scheme: dark;
 }
 
@@ -153,6 +157,16 @@ html.lenis, html.lenis body { height: auto; }
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+@utility bg-aurora {
+  background-image: var(--aurora);
+}
+@utility text-aurora {
+  background-image: var(--aurora);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @utility tabular {

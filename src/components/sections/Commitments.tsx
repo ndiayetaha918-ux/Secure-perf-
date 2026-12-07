@@ -66,7 +66,7 @@ export function Commitments() {
                   <li key={n} className="border-b border-line py-3 last:border-0">
                     <span className="relative inline-block text-[1.08rem] font-medium leading-snug text-fg/70">
                       {n}
-                      <span data-strike aria-hidden className="absolute inset-x-[-0.15em] top-[54%] h-[1.5px] bg-fg/80" />
+                      <span data-strike aria-hidden className="absolute inset-x-[-0.15em] top-[54%] h-[2px] bg-aurora" />
                     </span>
                   </li>
                 ))}

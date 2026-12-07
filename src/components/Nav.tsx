@@ -105,7 +105,7 @@ export function Nav({ onSwitchLang }: { onSwitchLang: () => void }) {
                     <span
                       aria-hidden
                       className={cn(
-                        'size-[5px] bg-fg transition-[scale,opacity] duration-500 ease-[var(--ease-out-expo)]',
+                        'size-[5px] rounded-full bg-aurora transition-[scale,opacity] duration-500 ease-[var(--ease-out-expo)]',
                         on ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
                       )}
                     />

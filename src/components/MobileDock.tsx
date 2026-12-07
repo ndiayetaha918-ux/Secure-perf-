@@ -47,7 +47,7 @@ export function MobileDock({ onSwitchLang }: { onSwitchLang: () => void }) {
           aria-label="Navigation"
           className="relative flex h-[var(--dock-h)] items-center gap-1 rounded-full border border-white/10 bg-ink-2/95 p-1.5 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.9)]"
         >
-          <span aria-hidden className="dock-progress pointer-events-none absolute inset-x-8 top-0 h-px origin-left bg-bone/70" />
+          <span aria-hidden className="dock-progress pointer-events-none absolute inset-x-8 top-0 h-px origin-left bg-aurora" />
           <button
             type="button"
             aria-label={d.nav.top}
@@ -193,7 +193,7 @@ function MenuSheet({
                 {item.label}
                 <span
                   aria-hidden
-                  className={cn('size-2 bg-bone transition-opacity', active === item.id ? 'opacity-100' : 'opacity-0')}
+                  className={cn('size-2 rounded-full bg-aurora transition-opacity', active === item.id ? 'opacity-100' : 'opacity-0')}
                 />
               </a>
             </motion.li>

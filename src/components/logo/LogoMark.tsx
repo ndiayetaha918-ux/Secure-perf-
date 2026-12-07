@@ -148,8 +148,8 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
           )
           const tr = traceRefs.current.filter(Boolean) as SVGPathElement[]
           if (tr.length) {
-            tl.set(tr, { opacity: 1, strokeDashoffset: 0.18 }, 1.4)
-            tl.to(tr, { strokeDashoffset: -0.82, duration: 1.15, ease: 'power2.inOut' }, 1.4)
+            tl.set(tr, { opacity: 1, strokeDashoffset: 0.26 }, 1.4)
+            tl.to(tr, { strokeDashoffset: -0.74, duration: 1.15, ease: 'power2.inOut' }, 1.4)
             tl.to(tr, { opacity: 0, duration: 0.35 }, 2.25)
           }
           if (sheenStop.current) {
@@ -212,6 +212,19 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
           </linearGradient>
         </defs>
       )}
+      {trace && (
+        <defs>
+          {/* the trace that runs along the branches during the intro: the aurora */}
+          <linearGradient id={`aurora-${uid}`} gradientUnits="userSpaceOnUse" x1="40" y1="60" x2="380" y2="280">
+            <stop offset="0" stopColor="#ff7a59" />
+            <stop offset="0.22" stopColor="#ffc56b" />
+            <stop offset="0.44" stopColor="#6fe0b2" />
+            <stop offset="0.66" stopColor="#5fb4ff" />
+            <stop offset="0.85" stopColor="#9b86ff" />
+            <stop offset="1" stopColor="#ff7fc4" />
+          </linearGradient>
+        </defs>
+      )}
       <g ref={pair}>
       {[0, 1].map((k) => (
         <g key={k} aria-hidden fill={fill}>
@@ -231,10 +244,10 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
             ref={(el) => { traceRefs.current[0] = el }}
             d={BRANCH_TOP}
             fill="none"
-            stroke="#ffffff"
-            strokeWidth="1.6"
+            stroke={`url(#aurora-${uid})`}
+            strokeWidth="5"
             pathLength={1}
-            strokeDasharray="0.18 0.82"
+            strokeDasharray="0.26 0.74"
             strokeLinecap="round"
             opacity="0"
           />
@@ -248,10 +261,10 @@ export const LogoMark = forwardRef<LogoMarkHandle, Props>(function LogoMark(
             ref={(el) => { traceRefs.current[1] = el }}
             d={BRANCH_BOTTOM}
             fill="none"
-            stroke="#ffffff"
-            strokeWidth="1.6"
+            stroke={`url(#aurora-${uid})`}
+            strokeWidth="5"
             pathLength={1}
-            strokeDasharray="0.18 0.82"
+            strokeDasharray="0.26 0.74"
             strokeLinecap="round"
             opacity="0"
           />

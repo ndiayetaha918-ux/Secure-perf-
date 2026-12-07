@@ -109,7 +109,7 @@ export function Catalogue() {
                           {desktop ? (
                             <span
                               aria-hidden
-                              className={cn('size-1.5 self-center rounded-full bg-fg transition-opacity duration-300', on ? 'opacity-100' : 'opacity-0')}
+                              className={cn('size-2 self-center rounded-full bg-aurora transition-opacity duration-300', on ? 'opacity-100' : 'opacity-0')}
                             />
                           ) : (
                             <PlusIcon open={on} className="size-4 self-center" />
@@ -226,7 +226,7 @@ function Detail({ service: s, card = false }: { service: Service; card?: boolean
             <ul className="flex flex-col">
               {splitList(s.deliverables).map((x) => (
                 <li key={x} className="flex gap-3 border-b border-line py-2.5 text-[1rem] leading-snug first:pt-0 last:border-0">
-                  <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 bg-fg/70" />
+                  <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 rounded-full bg-aurora" />
                   {x}
                 </li>
               ))}

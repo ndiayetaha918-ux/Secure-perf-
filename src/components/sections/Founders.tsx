@@ -97,7 +97,7 @@ function Bio({ person, className }: { person: Founder; className?: string }) {
           <ul className="mt-2.5 flex flex-col">
             {person.qualifications.map((q) => (
               <li key={q} className="flex gap-3 border-b border-line py-2 text-[0.97rem] leading-snug last:border-0">
-                <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 bg-fg/70" />
+                <span aria-hidden className="mt-[0.5em] size-[5px] shrink-0 rounded-full bg-aurora" />
                 {q}
               </li>
             ))}
@@ -167,7 +167,7 @@ function FounderPanel() {
                 <span
                   aria-hidden
                   className={cn(
-                    'mt-3 block h-px origin-left bg-fg transition-transform duration-700 ease-[var(--ease-out-expo)]',
+                    'mt-3 block h-[2px] origin-left bg-aurora transition-transform duration-700 ease-[var(--ease-out-expo)]',
                     on ? 'scale-x-100' : 'scale-x-0',
                   )}
                 />

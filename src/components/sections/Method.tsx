@@ -25,7 +25,7 @@ export function Method() {
                 <span
                   className={cn(
                     'relative z-[1] grid size-11 shrink-0 place-items-center rounded-full border font-serif text-[1.15rem] font-medium transition-colors duration-500',
-                    lit === i ? 'border-bone bg-bone text-ink' : 'border-line bg-ink text-fg',
+                    lit === i ? 'border-transparent bg-aurora text-ink' : 'border-line bg-ink text-fg',
                   )}
                 >
                   {i + 1}
@@ -33,7 +33,7 @@ export function Method() {
                 <span className="w-px flex-1 bg-line md:h-px md:w-auto md:flex-1" />
                 <span
                   className={cn(
-                    'absolute left-1/2 top-11 h-[calc(100%-2.75rem)] w-px origin-top -translate-x-1/2 bg-bone transition-transform duration-700 ease-[var(--ease-out-expo)] md:left-11 md:top-1/2 md:h-px md:w-[calc(100%-2.75rem)] md:origin-left md:translate-x-0',
+                    'absolute left-1/2 top-11 h-[calc(100%-2.75rem)] w-px origin-top -translate-x-1/2 bg-aurora transition-transform duration-700 ease-[var(--ease-out-expo)] md:left-11 md:top-1/2 md:h-px md:w-[calc(100%-2.75rem)] md:origin-left md:translate-x-0',
                     lit === i ? 'scale-100' : 'scale-0',
                   )}
                 />

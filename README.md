@@ -24,7 +24,7 @@ Le dossier `dist/` est un site statique (chemins relatifs) : il se dépose tel q
 | Métiers | Trois bandes (Conseil, Formation, Recherche et évaluation) qui se déploient au survol sur ordinateur et au défilement sur téléphone, chacune avec son objet 3D métallique. |
 | Prestations | Catalogue guidé en trois temps : choisir une pratique, puis une prestation, puis lire ce qu'elle produit (durée, public, livrables ; les douze modules pour RC2). |
 | Offres | Carrousel en anneau 3D : les quatre offres packagées et les quatre formules d'engagement du document. Flèches, clavier, glisser, clic sur une carte latérale ; défilement automatique quand il est visible, suspendu pendant toute interaction. |
-| Interlocuteurs | Quatre cartes distribuées au défilement (`src/components/ui/card-deal.tsx`) : elles arrivent remplies d'un dégradé arc-en-ciel, se posent et redeviennent papier et encre ; un halo arc-en-ciel suit ensuite le pointeur entre les cartes. |
+| Interlocuteurs | Quatre cartes, chacune avec son icône, distribuées au défilement (`src/components/ui/card-deal.tsx`, GSAP) : elles arrivent teintées d'aurore et se posent nettes ; une lumière aurore suit le pointeur derrière la grille. |
 | Méthode | Quatre étapes de mission, standards de livrables. |
 | Fondateurs | Portraits ; le survol (ou « Voir le parcours » sur téléphone) révèle parcours, expertises et qualifications, en fondu, sans changement de hauteur. |
 | Engagements | Cinq engagements numérotés et, à côté, ce que le cabinet ne fait pas. |
@@ -52,7 +52,7 @@ Tous les textes sont dans `src/content/fr.ts` et `src/content/en.ts`, avec la m�
 - Vite, React 19, TypeScript, Tailwind CSS 4.
 - GSAP (animation du logo, lectures au défilement), Motion (ouvertures, menu mobile), Lenis (défilement doux, ordinateur seulement).
 - three.js avec React Three Fiber et drei pour les objets métalliques, chargés à part et mis en pause hors de l'écran. Repli statique si WebGL est indisponible.
-- Identité monochrome (encre, graphite, acier, argent, os, papier). Seule exception : un léger reflet irisé sur deux pièces métalliques.
+- Identité monochrome (encre, graphite, acier, argent, os, papier) relevée d'une seule couleur, l'aurore (`--aurora` dans `src/styles.css`), là où la première version avait de l'orange : reflets des objets 3D, trait du logo à l'ouverture, repères de navigation, étapes de la méthode, puces et barrés.
 - Carrousel des offres (`src/components/offers/`) : données (`data.ts`), géométrie de l'anneau (`ringLayout.ts`), rotation (`useRing.ts`, une seule valeur partagée, élan amorti par Motion) et rendu des cartes (`OfferCard.tsx`) sont séparés.
 - Les icônes Mission et Vision sont des rendus fixes des objets 3D (`src/assets/icons/`). Pour les régénérer : lancer `npm run dev`, puis `node scripts/render-icons.cjs <dossier> mission vision` et convertir en WebP.
 - Alias `@/` vers `src/` (Vite et TypeScript), la convention des composants shadcn ; les composants génériques vont dans `src/components/ui/`.
