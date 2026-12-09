@@ -296,7 +296,23 @@ export const fr: Dict = {
         ],
         languages: 'Français, anglais, portugais',
       },
-      { slug: 'moustapha-diouf', name: 'Moustapha DIOUF', role: 'Associé fondateur', initials: 'MD' },
+      {
+        slug: 'moustapha-diouf',
+        name: 'Moustapha DIOUF',
+        role: 'Associé fondateur',
+        initials: 'MD',
+        summary: 'Directeur d’une PME sénégalaise d’ingénierie logicielle appliquée au suivi-évaluation.',
+        career: [
+          'Plus de vingt-cinq ans d’expérience au Sénégal, dans les 17 pays de la CEDEAO et du CILSS, et dans la zone CEMAC.',
+          'Large expérience des fonctions administratives et exécutives, dans le secteur public comme dans les organisations.',
+          'Accompagnement et mentorat de cadres.',
+        ],
+        expertise: ['Management des systèmes d’information', 'Audit de sécurité informatique', 'Ingénierie logicielle et suivi-évaluation'],
+        qualifications: [
+          'Ingénieur de conception en informatique, École supérieure polytechnique (UCAD)',
+          'MBA International Paris, Dauphine, Panthéon-Sorbonne et IAE de Paris',
+        ],
+      },
       {
         slug: 'mamadou-thiandoum',
         name: 'Mamadou THIANDOUM',

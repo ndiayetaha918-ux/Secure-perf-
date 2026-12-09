@@ -295,7 +295,23 @@ export const en: Dict = {
         ],
         languages: 'French, English, Portuguese',
       },
-      { slug: 'moustapha-diouf', name: 'Moustapha DIOUF', role: 'Founding partner', initials: 'MD' },
+      {
+        slug: 'moustapha-diouf',
+        name: 'Moustapha DIOUF',
+        role: 'Founding partner',
+        initials: 'MD',
+        summary: 'Head of a Senegalese software engineering firm specialising in monitoring and evaluation.',
+        career: [
+          'More than twenty-five years of experience in Senegal, across the 17 ECOWAS and CILSS countries, and in the CEMAC zone.',
+          'Broad experience of administrative and executive roles, in the public sector and in organisations.',
+          'Coaching and mentoring of managers.',
+        ],
+        expertise: ['Information systems management', 'IT security auditing', 'Software engineering for monitoring and evaluation'],
+        qualifications: [
+          'Computer science design engineer, École supérieure polytechnique (UCAD)',
+          'International MBA Paris, Dauphine, Panthéon-Sorbonne and IAE Paris',
+        ],
+      },
       {
         slug: 'mamadou-thiandoum',
         name: 'Mamadou THIANDOUM',

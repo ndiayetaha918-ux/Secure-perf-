@@ -43,11 +43,9 @@ Les budgets indicatifs du catalogue ne sont pas publiés : le document précise 
 
 ## À fournir par le cabinet avant la mise en ligne
 
-1. **Portrait de Moustapha DIOUF.** Ceux de Mody NDIAYE et de Mamadou THIANDOUM sont en place (`src/assets/founders/*.webp`). Déposer le sien dans le même dossier sous le nom `moustapha-diouf` (jpg, webp, png ou avif) : il est pris en compte automatiquement ; sans photo, un monogramme s'affiche. Recadrer la photo pour que le visage soit au centre horizontal et vers le quart supérieur : la colonne se recentre toujours sur le milieu de l'image, au repos comme pendant le survol.
-2. **Profil de Moustapha DIOUF.** Les documents ne le détaillent pas ; le site affiche « Parcours détaillé à paraître ». Compléter les champs `summary`, `career`, `expertise`, `qualifications` et `languages` dans `src/content/fr.ts` et `src/content/en.ts`, sur le modèle des deux autres associés.
-3. **Adresse de contact.** Remplacer `contact@secure-perf.example` dans `src/config.ts`. Un numéro de téléphone ou une adresse postale demanderait une ligne de plus dans `contact.details` (types, deux fichiers de contenu et `src/components/sections/Contact.tsx`).
-4. **Nom de domaine.** Une fois connu, passer en URL absolues `og:image` dans `index.html` et `en/index.html`, et ajouter les balises `<link rel="alternate" hreflang="fr|en">`.
-5. **Budgets.** S'ils sont validés, ils peuvent être ajoutés au catalogue (`catalogue.practices[].services[]`).
+1. **Adresse de contact.** Remplacer `contact@secure-perf.example` dans `src/config.ts`. Un numéro de téléphone ou une adresse postale demanderait une ligne de plus dans `contact.details` (types, deux fichiers de contenu et `src/components/sections/Contact.tsx`).
+2. **Nom de domaine.** Une fois connu, passer en URL absolues `og:image` dans `index.html` et `en/index.html`, et ajouter les balises `<link rel="alternate" hreflang="fr|en">`.
+3. **Budgets.** S'ils sont validés, ils peuvent être ajoutés au catalogue (`catalogue.practices[].services[]`).
 
 Tous les textes sont dans `src/content/fr.ts` et `src/content/en.ts`, avec la même structure (types dans `src/content/types.ts`).
 
