@@ -18,7 +18,7 @@ const PHOTOS = import.meta.glob('../../assets/founders/*.{jpg,jpeg,webp,png,avif
 }) as Record<string, string>
 const photoFor = (slug: string) => Object.entries(PHOTOS).find(([k]) => k.includes(`/${slug}.`))?.[1]
 
-/** `tight` frames a photograph closer on the face (the near-square cards on phones). */
+/** `tight` frames a distant photograph closer on the face (the near-square cards on phones); close portraits don't need it. */
 function Portrait({
   person,
   className,
@@ -263,7 +263,7 @@ function FounderStack() {
         return (
           <li key={p.slug}>
             <div className="theme-dark relative aspect-[4/3.9] overflow-hidden rounded-[22px] bg-ink-3">
-              <Portrait person={p} tight className="absolute inset-0" />
+              <Portrait person={p} tight={p.slug === 'mody-ndiaye'} className="absolute inset-0" />
               <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
               <div className="absolute bottom-0 left-0 flex flex-col gap-1.5 p-5">
                 <h3 className="font-serif text-[1.7rem] font-medium leading-tight">{p.name}</h3>
