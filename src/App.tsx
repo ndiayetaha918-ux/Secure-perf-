@@ -19,15 +19,19 @@ import { Commitments } from './components/sections/Commitments'
 import { Contact } from './components/sections/Contact'
 import { Footer } from './components/sections/Footer'
 
+// Kept in step with the <head> of index.html and en/index.html, for the in-page language switch.
 const META = {
   fr: {
-    title: 'SECURE PERF · Conseil, formation et recherche en sécurité intérieure',
+    title: 'SECURE PERF · Conseil, formation et recherche en sécurité',
     description:
-      'Cabinet indépendant de conseil, de formation et de recherche en gouvernance de la sécurité intérieure, fondé à Dakar.',
+      'Cabinet indépendant fondé à Dakar : conseil, formation et recherche en sécurité pour les autorités, les organisations internationales et les entreprises.',
+    path: '/',
   },
   en: {
-    title: 'SECURE PERF · Advisory, training and research in internal security',
-    description: 'Independent advisory, training and research firm in internal security governance, founded in Dakar.',
+    title: 'SECURE PERF · Advisory, training and research in security',
+    description:
+      'Independent firm founded in Dakar: advisory, training and research in security for public authorities, international organisations and companies.',
+    path: '/en/',
   },
 }
 
@@ -57,6 +61,8 @@ export function App({ initialLang }: { initialLang: Lang }) {
     html.dataset.lang = lang
     document.title = META[lang].title
     document.querySelector('meta[name="description"]')?.setAttribute('content', META[lang].description)
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (canonical) canonical.href = new URL(META[lang].path, canonical.href).href
   }, [lang])
 
   useEffect(() => {

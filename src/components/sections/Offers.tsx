@@ -29,7 +29,6 @@ export function Offers() {
 
   const stage = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLDivElement | null)[]>([])
-  const blur = useRef<SVGFEGaussianBlurElement>(null)
   const geo = useRef<RingGeometry & { px: number }>({ radius: 500, stepDeg: 34, px: 300 })
   const [front, setFront] = useState(0)
   const [hovered, setHovered] = useState(false)
@@ -49,19 +48,11 @@ export function Offers() {
       el.style.zIndex = String(p.zIndex)
       el.style.visibility = p.hidden ? 'hidden' : 'visible'
     }
-    // A light sideways blur, only while the ring moves fast.
-    const v = Math.abs(rotation.getVelocity())
-    const b = reduced ? 0 : Math.min(4.5, Math.max(0, (v - 4.2) * 1.2))
-    if (blur.current) blur.current.setAttribute('stdDeviation', `${b.toFixed(2)} 0`)
-    if (stage.current) stage.current.style.filter = b > 0.15 ? 'url(#ring-blur)' : 'none'
     const f = ((Math.round(r) % n) + n) % n
     setFront((prev) => (prev === f ? prev : f))
   }
 
   useMotionValueEvent(rotation, 'change', paint)
-  useMotionValueEvent(rotation, 'animationComplete', () => {
-    if (stage.current) stage.current.style.filter = 'none'
-  })
 
   /* Ring size follows the card size: wide and airy on desktop, tighter on phones. */
   useLayoutEffect(() => {
@@ -109,12 +100,6 @@ export function Offers() {
 
   return (
     <section id="offres" aria-labelledby="offers-title" className="theme-dark section-y relative overflow-clip">
-      <svg aria-hidden className="absolute size-0">
-        <filter id="ring-blur" x="-10%" y="0" width="120%" height="100%">
-          <feGaussianBlur ref={blur} stdDeviation="0 0" />
-        </filter>
-      </svg>
-
       <div className="wrap">
         <SectionHead id="offers-title" title={o.title} intro={o.intro} />
       </div>

@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useDict } from '../../lib/i18n'
 import { site } from '../../config'
@@ -8,6 +8,7 @@ import { Button } from '../ui/Button'
 
 type Values = { name: string; organisation: string; role: string; email: string; need: string; message: string }
 type Errors = Partial<Record<keyof Values, string>>
+type Status = 'idle' | 'sending' | 'sent' | 'failed'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -17,7 +18,9 @@ export function Contact() {
   const uid = useId()
   const [v, setV] = useState<Values>({ name: '', organisation: '', role: '', email: '', need: '', message: '' })
   const [errors, setErrors] = useState<Errors>({})
-  const [sent, setSent] = useState(false)
+  const [status, setStatus] = useState<Status>('idle')
+  const trap = useRef<HTMLInputElement>(null)
+  const [mailto, setMailto] = useState('')
 
   const set = (k: keyof Values) => (e: { target: { value: string } }) => {
     setV((s) => ({ ...s, [k]: e.target.value }))
@@ -34,8 +37,9 @@ export function Contact() {
     return e
   }
 
-  const submit = (ev: FormEvent) => {
+  const submit = async (ev: FormEvent) => {
     ev.preventDefault()
+    if (status === 'sending') return
     const e = validate()
     setErrors(e)
     const first = Object.keys(e)[0]
@@ -43,15 +47,42 @@ export function Contact() {
       document.getElementById(`${uid}-${first}`)?.focus()
       return
     }
-    // No server yet: the request opens in the visitor's mail app, already written.
     const need = v.need || c.fields.needs[c.fields.needs.length - 1]
     const subject = `${c.mailSubject} · ${need} · ${v.organisation}`
     const lines = [`${c.fields.name}: ${v.name}`, `${c.fields.organisation}: ${v.organisation}`]
     if (v.role.trim()) lines.push(`${c.fields.role}: ${v.role}`)
     lines.push(`${c.fields.email}: ${v.email}`, `${c.fields.need}: ${need}`, '', v.message)
-    const body = lines.join('\n')
-    window.location.href = `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+    // kept ready in case the form can't be delivered: the visitor's mail app, already written
+    setMailto(`mailto:${site.recipients.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`)
+
+    setStatus('sending')
+    const fields = {
+      'form-name': site.formName,
+      'bot-field': trap.current?.value ?? '',
+      subject,
+      name: v.name.trim(),
+      organisation: v.organisation.trim(),
+      role: v.role.trim(),
+      email: v.email.trim(),
+      need,
+      message: v.message.trim(),
+      language: d.lang,
+    }
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(fields).toString(),
+      })
+      // Only Netlify records the request; anywhere else (a local copy, a preview host)
+      // the visitor is offered their mail app instead.
+      const netlify = /netlify/i.test(res.headers.get('server') ?? '') || res.headers.has('x-nf-request-id')
+      if (!res.ok || !netlify) throw new Error(`form ${res.status}`)
+      setStatus('sent')
+      setV({ name: '', organisation: '', role: '', email: '', need: '', message: '' })
+    } catch {
+      setStatus('failed')
+    }
   }
 
   const field = (k: keyof Values, label: string, opts: { type?: string; optional?: boolean; autoComplete?: string } = {}) => (
@@ -104,7 +135,22 @@ export function Contact() {
             </dl>
           </div>
 
-          <form noValidate onSubmit={submit} className="flex flex-col gap-7 lg:col-span-6 lg:col-start-7">
+          <form
+            name={site.formName}
+            method="POST"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            noValidate
+            onSubmit={submit}
+            className="flex flex-col gap-7 lg:col-span-6 lg:col-start-7"
+          >
+            <input type="hidden" name="form-name" value={site.formName} />
+            {/* left empty by people; anything filled in here marks the request as spam */}
+            <p className="sr-only" aria-hidden>
+              <label>
+                Ne pas remplir <input ref={trap} name="bot-field" tabIndex={-1} autoComplete="off" />
+              </label>
+            </p>
             <div className="grid gap-7 sm:grid-cols-2">
               {field('name', c.fields.name, { autoComplete: 'name' })}
               {field('organisation', c.fields.organisation, { autoComplete: 'organization' })}
@@ -148,23 +194,35 @@ export function Contact() {
               <FieldError id={`${uid}-message-err`} msg={errors.message} />
             </div>
             <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-              <Button type="submit" className="w-full sm:w-auto">
-                {c.submit}
+              <Button type="submit" className="w-full sm:w-auto" disabled={status === 'sending'}>
+                {status === 'sending' ? c.sending : c.submit}
               </Button>
             </div>
-            <AnimatePresence>
-              {sent && (
+            <AnimatePresence mode="wait">
+              {(status === 'sent' || status === 'failed') && (
                 <motion.p
+                  key={status}
                   role="status"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
                   className="text-[0.95rem] leading-relaxed text-muted"
                 >
-                  {c.sent} {c.sentFallback}{' '}
-                  <a href={`mailto:${site.contactEmail}`} className="text-fg underline">
-                    {site.contactEmail}
-                  </a>
-                  .
+                  {status === 'sent' ? (
+                    <span className="text-fg">{c.sent}</span>
+                  ) : (
+                    <>
+                      {c.failed}{' '}
+                      <a href={`mailto:${site.contactEmail}`} className="text-fg underline">
+                        {site.contactEmail}
+                      </a>{' '}
+                      ·{' '}
+                      <a href={mailto} className="text-fg underline">
+                        {c.failedMail}
+                      </a>
+                      .
+                    </>
+                  )}
                 </motion.p>
               )}
             </AnimatePresence>

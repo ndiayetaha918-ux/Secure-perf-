@@ -160,8 +160,10 @@ export interface Dict {
     }
     submit: string
     errors: { required: string; email: string }
+    sending: string
     sent: string
-    sentFallback: string
+    failed: string
+    failedMail: string
     mailSubject: string
     details: { place: string; placeValue: string; email: string; languages: string; languagesValue: string; delay: string; delayValue: string }
   }

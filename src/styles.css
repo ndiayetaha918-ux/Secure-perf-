@@ -212,6 +212,7 @@ html.lenis, html.lenis body { height: auto; }
   transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.18s var(--ease-out-quart);
 }
 .btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
 .btn .btn-arrow { transition: transform 0.45s var(--ease-out-expo); }
 .btn:hover .btn-arrow { transform: translateX(3px); }
 .btn .btn-arrow[data-dir='down'] { rotate: 90deg; }

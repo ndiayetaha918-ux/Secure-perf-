@@ -384,8 +384,10 @@ export const fr: Dict = {
     },
     submit: 'Envoyer la demande',
     errors: { required: 'Ce champ est nécessaire pour vous répondre.', email: 'Cette adresse e-mail semble incomplète.' },
-    sent: 'Votre messagerie s’ouvre avec la demande pré-remplie. Il ne reste qu’à l’envoyer.',
-    sentFallback: 'Si rien ne s’ouvre, écrivez-nous directement à',
+    sending: 'Envoi en cours…',
+    sent: 'Merci, votre demande nous est bien parvenue. Nous vous répondons sous 72 heures ouvrées.',
+    failed: 'L’envoi n’a pas abouti. Vous pouvez nous écrire directement à',
+    failedMail: 'ouvrir la demande dans votre messagerie',
     mailSubject: 'Demande d’échange',
     details: {
       place: 'Siège',

@@ -383,8 +383,10 @@ export const en: Dict = {
     },
     submit: 'Send the request',
     errors: { required: 'We need this to reply to you.', email: 'This email address looks incomplete.' },
-    sent: 'Your mail app is opening with the request filled in. All that is left is to send it.',
-    sentFallback: 'If nothing opens, write to us directly at',
+    sending: 'Sending…',
+    sent: 'Thank you, your request has reached us. We reply within 72 working hours.',
+    failed: 'The request could not be sent. You can write to us directly at',
+    failedMail: 'open the request in your mail app',
     mailSubject: 'Meeting request',
     details: {
       place: 'Based in',

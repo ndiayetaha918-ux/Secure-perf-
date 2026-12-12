@@ -27,8 +27,9 @@ export function Hero() {
   const locked = useRef(false)
 
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const reduced = prefersReducedMotion()
+      const cleanups: (() => void)[] = []
       const words = gsap.utils.toArray<HTMLElement>('[data-word]')
       const rise = gsap.utils.toArray<HTMLElement>('[data-rise]')
 
@@ -39,22 +40,37 @@ export function Hero() {
         locked.current = true
         introDone()
       } else {
-        // Centre the mark on the screen while it assembles.
-        const r = stage.current!.getBoundingClientRect()
-        const offset = window.innerHeight / 2 - (r.top + r.height / 2)
-        gsap.set(stage.current, { y: offset, scale: 1.18 })
         gsap.set(words, { yPercent: 110 })
         gsap.set(rise, { autoAlpha: 0, y: 16 })
 
-        const reveal = () => {
-          locked.current = true
-          const tl = gsap.timeline()
-          tl.to(stage.current, { y: 0, scale: 1, duration: 1.15, ease: 'expo.inOut' }, 0.15)
-            .to(words, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.04 }, 0.85)
-            .to(rise, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.09 }, 1.2)
-            .call(introDone, [], 1.5)
-        }
-        mark.current?.play({ delay: 0.2, onLock: reveal })
+        let started = false
+        const start = contextSafe!(() => {
+          if (started) return
+          started = true
+          // Centre the mark on the screen while it assembles. Measured once the
+          // fonts are in, since the title's line breaks decide where the mark sits.
+          const r = stage.current!.getBoundingClientRect()
+          const offset = window.innerHeight / 2 - (r.top + r.height / 2)
+          gsap.set(stage.current, { y: offset, scale: 1.18 })
+          const reveal = () => {
+            locked.current = true
+            const tl = gsap.timeline()
+            tl.to(stage.current, { y: 0, scale: 1, duration: 1.15, ease: 'expo.inOut' }, 0.15)
+              .to(words, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.04 }, 0.85)
+              .to(rise, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.09 }, 1.2)
+              .call(introDone, [], 1.5)
+          }
+          mark.current?.play({ delay: 0.2, onLock: reveal })
+        })
+        // The mark is hidden until it plays, so waiting for the fonts shows nothing
+        // moving; a slow font never holds the opening back by more than a moment.
+        let gone = false
+        const wait = window.setTimeout(() => !gone && start(), 900)
+        document.fonts?.ready.then(() => !gone && start())
+        cleanups.push(() => {
+          gone = true
+          window.clearTimeout(wait)
+        })
       }
 
       // The two branches part a little as the hero leaves the screen.
@@ -74,14 +90,21 @@ export function Hero() {
         const qx = gsap.quickTo(p, 'x', { duration: 1, ease: 'power3', onUpdate: () => locked.current && mark.current?.setPointer(p.x, p.y) })
         const qy = gsap.quickTo(p, 'y', { duration: 1, ease: 'power3' })
         const el = root.current
+        // measured on entry, not on every move
+        let r = el.getBoundingClientRect()
+        const onEnter = () => (r = el.getBoundingClientRect())
         const onMove = (e: PointerEvent) => {
-          const r = el.getBoundingClientRect()
-          qx((e.clientX / r.width - 0.5) * 2)
-          qy((e.clientY / r.height - 0.5) * 2)
+          qx(((e.clientX - r.left) / r.width - 0.5) * 2)
+          qy(((e.clientY - r.top) / r.height - 0.5) * 2)
         }
+        el.addEventListener('pointerenter', onEnter)
         el.addEventListener('pointermove', onMove)
-        return () => el.removeEventListener('pointermove', onMove)
+        cleanups.push(() => {
+          el.removeEventListener('pointerenter', onEnter)
+          el.removeEventListener('pointermove', onMove)
+        })
       }
+      return () => cleanups.forEach((c) => c())
     },
     { scope: root },
   )
